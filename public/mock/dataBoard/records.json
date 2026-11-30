@@ -1,0 +1,1172 @@
+{
+  "records": [
+    {
+      "id": "plan-10-0",
+      "kind": "plan",
+      "title": "数字化平台建设",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-10-01",
+      "status": 1
+    },
+    {
+      "id": "task-10-0-0",
+      "kind": "task",
+      "title": "数字化平台建设 · 方案设计",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-10-01",
+      "status": 1
+    },
+    {
+      "id": "task-10-0-1",
+      "kind": "task",
+      "title": "数字化平台建设 · 开发实施",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-10-02",
+      "status": 2
+    },
+    {
+      "id": "task-10-0-2",
+      "kind": "task",
+      "title": "数字化平台建设 · 验收交付",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-10-03",
+      "status": 3
+    },
+    {
+      "id": "plan-10-1",
+      "kind": "plan",
+      "title": "客户服务升级",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-10-03",
+      "status": 2
+    },
+    {
+      "id": "task-10-1-0",
+      "kind": "task",
+      "title": "客户服务升级 · 方案设计",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-10-03",
+      "status": 2
+    },
+    {
+      "id": "task-10-1-1",
+      "kind": "task",
+      "title": "客户服务升级 · 开发实施",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-10-04",
+      "status": 3
+    },
+    {
+      "id": "task-10-1-2",
+      "kind": "task",
+      "title": "客户服务升级 · 验收交付",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-10-05",
+      "status": 1
+    },
+    {
+      "id": "plan-10-2",
+      "kind": "plan",
+      "title": "生产流程优化",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-10-05",
+      "status": 3
+    },
+    {
+      "id": "task-10-2-0",
+      "kind": "task",
+      "title": "生产流程优化 · 方案设计",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-10-05",
+      "status": 3
+    },
+    {
+      "id": "task-10-2-1",
+      "kind": "task",
+      "title": "生产流程优化 · 开发实施",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-10-06",
+      "status": 1
+    },
+    {
+      "id": "task-10-2-2",
+      "kind": "task",
+      "title": "生产流程优化 · 验收交付",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-10-07",
+      "status": 2
+    },
+    {
+      "id": "plan-10-3",
+      "kind": "plan",
+      "title": "数据治理专项",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-10-07",
+      "status": 2
+    },
+    {
+      "id": "task-10-3-0",
+      "kind": "task",
+      "title": "数据治理专项 · 方案设计",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-10-07",
+      "status": 1
+    },
+    {
+      "id": "task-10-3-1",
+      "kind": "task",
+      "title": "数据治理专项 · 开发实施",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-10-08",
+      "status": 2
+    },
+    {
+      "id": "task-10-3-2",
+      "kind": "task",
+      "title": "数据治理专项 · 验收交付",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-10-09",
+      "status": 3
+    },
+    {
+      "id": "plan-10-4",
+      "kind": "plan",
+      "title": "移动端改造",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-10-09",
+      "status": 3
+    },
+    {
+      "id": "task-10-4-0",
+      "kind": "task",
+      "title": "移动端改造 · 方案设计",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-10-09",
+      "status": 3
+    },
+    {
+      "id": "task-10-4-1",
+      "kind": "task",
+      "title": "移动端改造 · 开发实施",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-10-10",
+      "status": 1
+    },
+    {
+      "id": "task-10-4-2",
+      "kind": "task",
+      "title": "移动端改造 · 验收交付",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-10-11",
+      "status": 2
+    },
+    {
+      "id": "plan-10-5",
+      "kind": "plan",
+      "title": "运营分析体系",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-10-11",
+      "status": 1
+    },
+    {
+      "id": "task-10-5-0",
+      "kind": "task",
+      "title": "运营分析体系 · 方案设计",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-10-11",
+      "status": 1
+    },
+    {
+      "id": "task-10-5-1",
+      "kind": "task",
+      "title": "运营分析体系 · 开发实施",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-10-12",
+      "status": 2
+    },
+    {
+      "id": "task-10-5-2",
+      "kind": "task",
+      "title": "运营分析体系 · 验收交付",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-10-13",
+      "status": 3
+    },
+    {
+      "id": "plan-10-6",
+      "kind": "plan",
+      "title": "质量提升行动",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-10-13",
+      "status": 3
+    },
+    {
+      "id": "task-10-6-0",
+      "kind": "task",
+      "title": "质量提升行动 · 方案设计",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-10-13",
+      "status": 2
+    },
+    {
+      "id": "task-10-6-1",
+      "kind": "task",
+      "title": "质量提升行动 · 开发实施",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-10-14",
+      "status": 3
+    },
+    {
+      "id": "task-10-6-2",
+      "kind": "task",
+      "title": "质量提升行动 · 验收交付",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-10-15",
+      "status": 1
+    },
+    {
+      "id": "plan-10-7",
+      "kind": "plan",
+      "title": "供应链协同",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-10-15",
+      "status": 1
+    },
+    {
+      "id": "task-10-7-0",
+      "kind": "task",
+      "title": "供应链协同 · 方案设计",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-10-15",
+      "status": 3
+    },
+    {
+      "id": "task-10-7-1",
+      "kind": "task",
+      "title": "供应链协同 · 开发实施",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-10-16",
+      "status": 1
+    },
+    {
+      "id": "task-10-7-2",
+      "kind": "task",
+      "title": "供应链协同 · 验收交付",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-10-17",
+      "status": 2
+    },
+    {
+      "id": "plan-10-8",
+      "kind": "plan",
+      "title": "设备管理升级",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-10-17",
+      "status": 2
+    },
+    {
+      "id": "task-10-8-0",
+      "kind": "task",
+      "title": "设备管理升级 · 方案设计",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-10-17",
+      "status": 2
+    },
+    {
+      "id": "task-10-8-1",
+      "kind": "task",
+      "title": "设备管理升级 · 开发实施",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-10-18",
+      "status": 3
+    },
+    {
+      "id": "task-10-8-2",
+      "kind": "task",
+      "title": "设备管理升级 · 验收交付",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-10-19",
+      "status": 1
+    },
+    {
+      "id": "plan-10-9",
+      "kind": "plan",
+      "title": "安全巡检专项",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-10-19",
+      "status": 1
+    },
+    {
+      "id": "task-10-9-0",
+      "kind": "task",
+      "title": "安全巡检专项 · 方案设计",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-10-19",
+      "status": 3
+    },
+    {
+      "id": "task-10-9-1",
+      "kind": "task",
+      "title": "安全巡检专项 · 开发实施",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-10-20",
+      "status": 1
+    },
+    {
+      "id": "task-10-9-2",
+      "kind": "task",
+      "title": "安全巡检专项 · 验收交付",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-10-21",
+      "status": 2
+    },
+    {
+      "id": "plan-10-10",
+      "kind": "plan",
+      "title": "门户体验优化",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-10-21",
+      "status": 2
+    },
+    {
+      "id": "task-10-10-0",
+      "kind": "task",
+      "title": "门户体验优化 · 方案设计",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-10-21",
+      "status": 1
+    },
+    {
+      "id": "task-10-10-1",
+      "kind": "task",
+      "title": "门户体验优化 · 开发实施",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-10-22",
+      "status": 2
+    },
+    {
+      "id": "task-10-10-2",
+      "kind": "task",
+      "title": "门户体验优化 · 验收交付",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-10-23",
+      "status": 3
+    },
+    {
+      "id": "plan-10-11",
+      "kind": "plan",
+      "title": "研发协作改进",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-10-23",
+      "status": 3
+    },
+    {
+      "id": "task-10-11-0",
+      "kind": "task",
+      "title": "研发协作改进 · 方案设计",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-10-23",
+      "status": 2
+    },
+    {
+      "id": "task-10-11-1",
+      "kind": "task",
+      "title": "研发协作改进 · 开发实施",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-10-24",
+      "status": 3
+    },
+    {
+      "id": "task-10-11-2",
+      "kind": "task",
+      "title": "研发协作改进 · 验收交付",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-10-25",
+      "status": 1
+    },
+    {
+      "id": "plan-11-0",
+      "kind": "plan",
+      "title": "数字化平台建设",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-11-01",
+      "status": 1
+    },
+    {
+      "id": "task-11-0-0",
+      "kind": "task",
+      "title": "数字化平台建设 · 方案设计",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-11-01",
+      "status": 1
+    },
+    {
+      "id": "task-11-0-1",
+      "kind": "task",
+      "title": "数字化平台建设 · 开发实施",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-11-02",
+      "status": 2
+    },
+    {
+      "id": "task-11-0-2",
+      "kind": "task",
+      "title": "数字化平台建设 · 验收交付",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-11-03",
+      "status": 3
+    },
+    {
+      "id": "plan-11-1",
+      "kind": "plan",
+      "title": "客户服务升级",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-11-03",
+      "status": 2
+    },
+    {
+      "id": "task-11-1-0",
+      "kind": "task",
+      "title": "客户服务升级 · 方案设计",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-11-03",
+      "status": 2
+    },
+    {
+      "id": "task-11-1-1",
+      "kind": "task",
+      "title": "客户服务升级 · 开发实施",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-11-04",
+      "status": 3
+    },
+    {
+      "id": "task-11-1-2",
+      "kind": "task",
+      "title": "客户服务升级 · 验收交付",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-11-05",
+      "status": 1
+    },
+    {
+      "id": "plan-11-2",
+      "kind": "plan",
+      "title": "生产流程优化",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-11-05",
+      "status": 3
+    },
+    {
+      "id": "task-11-2-0",
+      "kind": "task",
+      "title": "生产流程优化 · 方案设计",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-11-05",
+      "status": 3
+    },
+    {
+      "id": "task-11-2-1",
+      "kind": "task",
+      "title": "生产流程优化 · 开发实施",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-11-06",
+      "status": 1
+    },
+    {
+      "id": "task-11-2-2",
+      "kind": "task",
+      "title": "生产流程优化 · 验收交付",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-11-07",
+      "status": 2
+    },
+    {
+      "id": "plan-11-3",
+      "kind": "plan",
+      "title": "数据治理专项",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-11-07",
+      "status": 2
+    },
+    {
+      "id": "task-11-3-0",
+      "kind": "task",
+      "title": "数据治理专项 · 方案设计",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-11-07",
+      "status": 1
+    },
+    {
+      "id": "task-11-3-1",
+      "kind": "task",
+      "title": "数据治理专项 · 开发实施",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-11-08",
+      "status": 2
+    },
+    {
+      "id": "task-11-3-2",
+      "kind": "task",
+      "title": "数据治理专项 · 验收交付",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-11-09",
+      "status": 3
+    },
+    {
+      "id": "plan-11-4",
+      "kind": "plan",
+      "title": "移动端改造",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-11-09",
+      "status": 3
+    },
+    {
+      "id": "task-11-4-0",
+      "kind": "task",
+      "title": "移动端改造 · 方案设计",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-11-09",
+      "status": 3
+    },
+    {
+      "id": "task-11-4-1",
+      "kind": "task",
+      "title": "移动端改造 · 开发实施",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-11-10",
+      "status": 1
+    },
+    {
+      "id": "task-11-4-2",
+      "kind": "task",
+      "title": "移动端改造 · 验收交付",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-11-11",
+      "status": 2
+    },
+    {
+      "id": "plan-11-5",
+      "kind": "plan",
+      "title": "运营分析体系",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-11-11",
+      "status": 1
+    },
+    {
+      "id": "task-11-5-0",
+      "kind": "task",
+      "title": "运营分析体系 · 方案设计",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-11-11",
+      "status": 1
+    },
+    {
+      "id": "task-11-5-1",
+      "kind": "task",
+      "title": "运营分析体系 · 开发实施",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-11-12",
+      "status": 2
+    },
+    {
+      "id": "task-11-5-2",
+      "kind": "task",
+      "title": "运营分析体系 · 验收交付",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-11-13",
+      "status": 3
+    },
+    {
+      "id": "plan-11-6",
+      "kind": "plan",
+      "title": "质量提升行动",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-11-13",
+      "status": 3
+    },
+    {
+      "id": "task-11-6-0",
+      "kind": "task",
+      "title": "质量提升行动 · 方案设计",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-11-13",
+      "status": 2
+    },
+    {
+      "id": "task-11-6-1",
+      "kind": "task",
+      "title": "质量提升行动 · 开发实施",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-11-14",
+      "status": 3
+    },
+    {
+      "id": "task-11-6-2",
+      "kind": "task",
+      "title": "质量提升行动 · 验收交付",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-11-15",
+      "status": 1
+    },
+    {
+      "id": "plan-11-7",
+      "kind": "plan",
+      "title": "供应链协同",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-11-15",
+      "status": 1
+    },
+    {
+      "id": "task-11-7-0",
+      "kind": "task",
+      "title": "供应链协同 · 方案设计",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-11-15",
+      "status": 3
+    },
+    {
+      "id": "task-11-7-1",
+      "kind": "task",
+      "title": "供应链协同 · 开发实施",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-11-16",
+      "status": 1
+    },
+    {
+      "id": "task-11-7-2",
+      "kind": "task",
+      "title": "供应链协同 · 验收交付",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-11-17",
+      "status": 2
+    },
+    {
+      "id": "plan-11-8",
+      "kind": "plan",
+      "title": "设备管理升级",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-11-17",
+      "status": 2
+    },
+    {
+      "id": "task-11-8-0",
+      "kind": "task",
+      "title": "设备管理升级 · 方案设计",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-11-17",
+      "status": 2
+    },
+    {
+      "id": "task-11-8-1",
+      "kind": "task",
+      "title": "设备管理升级 · 开发实施",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-11-18",
+      "status": 3
+    },
+    {
+      "id": "task-11-8-2",
+      "kind": "task",
+      "title": "设备管理升级 · 验收交付",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-11-19",
+      "status": 1
+    },
+    {
+      "id": "plan-11-9",
+      "kind": "plan",
+      "title": "安全巡检专项",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-11-19",
+      "status": 1
+    },
+    {
+      "id": "task-11-9-0",
+      "kind": "task",
+      "title": "安全巡检专项 · 方案设计",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-11-19",
+      "status": 3
+    },
+    {
+      "id": "task-11-9-1",
+      "kind": "task",
+      "title": "安全巡检专项 · 开发实施",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-11-20",
+      "status": 1
+    },
+    {
+      "id": "task-11-9-2",
+      "kind": "task",
+      "title": "安全巡检专项 · 验收交付",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-11-21",
+      "status": 2
+    },
+    {
+      "id": "plan-11-10",
+      "kind": "plan",
+      "title": "门户体验优化",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-11-21",
+      "status": 2
+    },
+    {
+      "id": "task-11-10-0",
+      "kind": "task",
+      "title": "门户体验优化 · 方案设计",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-11-21",
+      "status": 1
+    },
+    {
+      "id": "task-11-10-1",
+      "kind": "task",
+      "title": "门户体验优化 · 开发实施",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-11-22",
+      "status": 2
+    },
+    {
+      "id": "task-11-10-2",
+      "kind": "task",
+      "title": "门户体验优化 · 验收交付",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-11-23",
+      "status": 3
+    },
+    {
+      "id": "plan-11-11",
+      "kind": "plan",
+      "title": "研发协作改进",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-11-23",
+      "status": 3
+    },
+    {
+      "id": "task-11-11-0",
+      "kind": "task",
+      "title": "研发协作改进 · 方案设计",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-11-23",
+      "status": 2
+    },
+    {
+      "id": "task-11-11-1",
+      "kind": "task",
+      "title": "研发协作改进 · 开发实施",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-11-24",
+      "status": 3
+    },
+    {
+      "id": "task-11-11-2",
+      "kind": "task",
+      "title": "研发协作改进 · 验收交付",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-11-25",
+      "status": 1
+    },
+    {
+      "id": "plan-12-0",
+      "kind": "plan",
+      "title": "数字化平台建设",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-12-01",
+      "status": 1
+    },
+    {
+      "id": "task-12-0-0",
+      "kind": "task",
+      "title": "数字化平台建设 · 方案设计",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-12-01",
+      "status": 1
+    },
+    {
+      "id": "task-12-0-1",
+      "kind": "task",
+      "title": "数字化平台建设 · 开发实施",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-12-02",
+      "status": 2
+    },
+    {
+      "id": "task-12-0-2",
+      "kind": "task",
+      "title": "数字化平台建设 · 验收交付",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-12-03",
+      "status": 3
+    },
+    {
+      "id": "plan-12-1",
+      "kind": "plan",
+      "title": "客户服务升级",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-12-03",
+      "status": 2
+    },
+    {
+      "id": "task-12-1-0",
+      "kind": "task",
+      "title": "客户服务升级 · 方案设计",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-12-03",
+      "status": 2
+    },
+    {
+      "id": "task-12-1-1",
+      "kind": "task",
+      "title": "客户服务升级 · 开发实施",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-12-04",
+      "status": 3
+    },
+    {
+      "id": "task-12-1-2",
+      "kind": "task",
+      "title": "客户服务升级 · 验收交付",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-12-05",
+      "status": 1
+    },
+    {
+      "id": "plan-12-2",
+      "kind": "plan",
+      "title": "生产流程优化",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-12-05",
+      "status": 3
+    },
+    {
+      "id": "task-12-2-0",
+      "kind": "task",
+      "title": "生产流程优化 · 方案设计",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-12-05",
+      "status": 3
+    },
+    {
+      "id": "task-12-2-1",
+      "kind": "task",
+      "title": "生产流程优化 · 开发实施",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-12-06",
+      "status": 1
+    },
+    {
+      "id": "task-12-2-2",
+      "kind": "task",
+      "title": "生产流程优化 · 验收交付",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-12-07",
+      "status": 2
+    },
+    {
+      "id": "plan-12-3",
+      "kind": "plan",
+      "title": "数据治理专项",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-12-07",
+      "status": 2
+    },
+    {
+      "id": "task-12-3-0",
+      "kind": "task",
+      "title": "数据治理专项 · 方案设计",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-12-07",
+      "status": 1
+    },
+    {
+      "id": "task-12-3-1",
+      "kind": "task",
+      "title": "数据治理专项 · 开发实施",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-12-08",
+      "status": 2
+    },
+    {
+      "id": "task-12-3-2",
+      "kind": "task",
+      "title": "数据治理专项 · 验收交付",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-12-09",
+      "status": 3
+    },
+    {
+      "id": "plan-12-4",
+      "kind": "plan",
+      "title": "移动端改造",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-12-09",
+      "status": 3
+    },
+    {
+      "id": "task-12-4-0",
+      "kind": "task",
+      "title": "移动端改造 · 方案设计",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-12-09",
+      "status": 3
+    },
+    {
+      "id": "task-12-4-1",
+      "kind": "task",
+      "title": "移动端改造 · 开发实施",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-12-10",
+      "status": 1
+    },
+    {
+      "id": "task-12-4-2",
+      "kind": "task",
+      "title": "移动端改造 · 验收交付",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-12-11",
+      "status": 2
+    },
+    {
+      "id": "plan-12-5",
+      "kind": "plan",
+      "title": "运营分析体系",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-12-11",
+      "status": 1
+    },
+    {
+      "id": "task-12-5-0",
+      "kind": "task",
+      "title": "运营分析体系 · 方案设计",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-12-11",
+      "status": 1
+    },
+    {
+      "id": "task-12-5-1",
+      "kind": "task",
+      "title": "运营分析体系 · 开发实施",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-12-12",
+      "status": 2
+    },
+    {
+      "id": "task-12-5-2",
+      "kind": "task",
+      "title": "运营分析体系 · 验收交付",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-12-13",
+      "status": 3
+    },
+    {
+      "id": "plan-12-6",
+      "kind": "plan",
+      "title": "质量提升行动",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-12-13",
+      "status": 3
+    },
+    {
+      "id": "task-12-6-0",
+      "kind": "task",
+      "title": "质量提升行动 · 方案设计",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-12-13",
+      "status": 2
+    },
+    {
+      "id": "task-12-6-1",
+      "kind": "task",
+      "title": "质量提升行动 · 开发实施",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-12-14",
+      "status": 3
+    },
+    {
+      "id": "task-12-6-2",
+      "kind": "task",
+      "title": "质量提升行动 · 验收交付",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-12-15",
+      "status": 1
+    },
+    {
+      "id": "plan-12-7",
+      "kind": "plan",
+      "title": "供应链协同",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-12-15",
+      "status": 1
+    },
+    {
+      "id": "task-12-7-0",
+      "kind": "task",
+      "title": "供应链协同 · 方案设计",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-12-15",
+      "status": 3
+    },
+    {
+      "id": "task-12-7-1",
+      "kind": "task",
+      "title": "供应链协同 · 开发实施",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-12-16",
+      "status": 1
+    },
+    {
+      "id": "task-12-7-2",
+      "kind": "task",
+      "title": "供应链协同 · 验收交付",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-12-17",
+      "status": 2
+    },
+    {
+      "id": "plan-12-8",
+      "kind": "plan",
+      "title": "设备管理升级",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-12-17",
+      "status": 2
+    },
+    {
+      "id": "task-12-8-0",
+      "kind": "task",
+      "title": "设备管理升级 · 方案设计",
+      "responsibleUserName": "王磊",
+      "plannedStartTime": "2026-12-17",
+      "status": 2
+    },
+    {
+      "id": "task-12-8-1",
+      "kind": "task",
+      "title": "设备管理升级 · 开发实施",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-12-18",
+      "status": 3
+    },
+    {
+      "id": "task-12-8-2",
+      "kind": "task",
+      "title": "设备管理升级 · 验收交付",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-12-19",
+      "status": 1
+    },
+    {
+      "id": "plan-12-9",
+      "kind": "plan",
+      "title": "安全巡检专项",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-12-19",
+      "status": 1
+    },
+    {
+      "id": "task-12-9-0",
+      "kind": "task",
+      "title": "安全巡检专项 · 方案设计",
+      "responsibleUserName": "陈晓",
+      "plannedStartTime": "2026-12-19",
+      "status": 3
+    },
+    {
+      "id": "task-12-9-1",
+      "kind": "task",
+      "title": "安全巡检专项 · 开发实施",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-12-20",
+      "status": 1
+    },
+    {
+      "id": "task-12-9-2",
+      "kind": "task",
+      "title": "安全巡检专项 · 验收交付",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-12-21",
+      "status": 2
+    },
+    {
+      "id": "plan-12-10",
+      "kind": "plan",
+      "title": "门户体验优化",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-12-21",
+      "status": 2
+    },
+    {
+      "id": "task-12-10-0",
+      "kind": "task",
+      "title": "门户体验优化 · 方案设计",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-12-21",
+      "status": 1
+    },
+    {
+      "id": "task-12-10-1",
+      "kind": "task",
+      "title": "门户体验优化 · 开发实施",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-12-22",
+      "status": 2
+    },
+    {
+      "id": "task-12-10-2",
+      "kind": "task",
+      "title": "门户体验优化 · 验收交付",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-12-23",
+      "status": 3
+    },
+    {
+      "id": "plan-12-11",
+      "kind": "plan",
+      "title": "研发协作改进",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-12-23",
+      "status": 3
+    },
+    {
+      "id": "task-12-11-0",
+      "kind": "task",
+      "title": "研发协作改进 · 方案设计",
+      "responsibleUserName": "赵敏",
+      "plannedStartTime": "2026-12-23",
+      "status": 2
+    },
+    {
+      "id": "task-12-11-1",
+      "kind": "task",
+      "title": "研发协作改进 · 开发实施",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-12-24",
+      "status": 3
+    },
+    {
+      "id": "task-12-11-2",
+      "kind": "task",
+      "title": "研发协作改进 · 验收交付",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-12-25",
+      "status": 1
+    },
+    {
+      "id": "plan-boundary-start",
+      "kind": "plan",
+      "title": "月初启动计划",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-11-01",
+      "status": 1
+    },
+    {
+      "id": "task-boundary-end",
+      "kind": "task",
+      "title": "月末验收任务",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-11-30",
+      "status": 3
+    }
+  ]
+}

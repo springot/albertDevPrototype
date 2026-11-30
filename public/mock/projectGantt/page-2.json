@@ -1,0 +1,22 @@
+{
+  "pageNum": 2,
+  "pageSize": 10,
+  "total": 11,
+  "totalPage": 2,
+  "records": [
+    {
+      "id": 21,
+      "title": "来年工作计划（最后一页）",
+      "planCode": "JH202610120021",
+      "responsibleUserName": "陈宇",
+      "plannedStartTime": "2027-01-04 09:00:00",
+      "plannedEndTime": "2027-02-19 18:00:00",
+      "actualStartTime": null,
+      "actualEndTime": null,
+      "planProgress": 0,
+      "actualProgress": 0,
+      "approvalStatus": 0,
+      "workOrderTasks": []
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+.multiple-y-axis-line-chart {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 560px;
+}
+
+.multiple-y-axis-line-chart__toolbar {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 12px;
+  align-items: flex-start;
+  padding-bottom: 12px;
+}
+
+.multiple-y-axis-line-chart__reference {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.multiple-y-axis-line-chart__select {
+  width: 280px;
+}
+
+.multiple-y-axis-line-chart__checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.multiple-y-axis-line-chart__body {
+  flex: 1;
+  min-height: 0;
+}
+
+.multiple-y-axis-line-chart__range {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+.multiple-y-axis-line-chart__range .el-input-number {
+  flex: 1;
+  width: 0;
+}

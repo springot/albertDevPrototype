@@ -1,0 +1,350 @@
+{
+  "pageNum": 1,
+  "pageSize": 10,
+  "total": 11,
+  "totalPage": 2,
+  "records": [
+    {
+      "id": 1,
+      "title": "数字化平台建设计划",
+      "planCode": "JH202610120001",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-11-13 17:36:00",
+      "plannedEndTime": "2026-11-22 17:36:00",
+      "actualStartTime": "2019-01-16 09:35:00",
+      "actualEndTime": "2019-12-25 14:47:00",
+      "planProgress": 20,
+      "actualProgress": 30,
+      "approvalStatus": 1,
+      "workOrderTasks": [
+        {
+          "id": 3,
+          "taskTitle": "测试任务1（跨年延期）",
+          "taskCode": "RW202610130001",
+          "workResponsibleUserName": "李婷",
+          "plannedStartTime": "2026-10-13 10:00:00",
+          "plannedEndTime": "2027-02-23 12:00:00",
+          "actualStartTime": "2026-10-13 08:30:00",
+          "actualEndTime": "2027-03-20 15:30:00",
+          "taskStatus": 2
+        },
+        {
+          "id": 2,
+          "taskTitle": "业务流程梳理（已完成）",
+          "taskCode": "RW202610130012",
+          "workResponsibleUserName": "王佳",
+          "plannedStartTime": "2026-10-12 09:00:00",
+          "plannedEndTime": "2026-11-06 18:00:00",
+          "actualStartTime": "2026-10-13 08:30:00",
+          "actualEndTime": "2026-11-05 17:00:00",
+          "taskStatus": 2
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "采购协同平台（缺少实际结束字段）",
+      "planCode": "JH202610120011",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-11-03 09:00:00",
+      "plannedEndTime": "2026-12-11 18:00:00",
+      "actualStartTime": "2026-11-04 09:00:00",
+      "planProgress": 60,
+      "actualProgress": 35,
+      "approvalStatus": 2,
+      "workOrderTasks": [
+        {
+          "id": 1,
+          "taskTitle": "需求调研与方案编制",
+          "taskCode": "RW202610130111",
+          "workResponsibleUserName": "张明",
+          "plannedStartTime": "2026-11-03 09:00:00",
+          "plannedEndTime": "2026-12-11 18:00:00",
+          "actualStartTime": "2026-11-04 09:00:00",
+          "taskStatus": 1
+        },
+        {
+          "id": 2,
+          "taskTitle": "功能实施与验证",
+          "taskCode": "RW202610130112",
+          "workResponsibleUserName": "李婷",
+          "plannedStartTime": "2026-11-03 09:00:00",
+          "plannedEndTime": "2026-12-11 18:00:00",
+          "actualStartTime": "2026-11-04 09:00:00",
+          "actualEndTime": null,
+          "taskStatus": 1
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "合同管理改造（审批驳回）",
+      "planCode": "JH202610120012",
+      "responsibleUserName": "周敏",
+      "plannedStartTime": "2026-11-16 09:00:00",
+      "plannedEndTime": "2026-12-04 18:00:00",
+      "actualStartTime": null,
+      "actualEndTime": null,
+      "planProgress": 0,
+      "actualProgress": 0,
+      "approvalStatus": 3,
+      "workOrderTasks": [
+        {
+          "id": 1,
+          "taskTitle": "需求调研与方案编制",
+          "taskCode": "RW202610130121",
+          "workResponsibleUserName": "李婷",
+          "plannedStartTime": "2026-11-16 09:00:00",
+          "plannedEndTime": "2026-12-04 18:00:00",
+          "actualStartTime": null,
+          "actualEndTime": null,
+          "taskStatus": 0
+        },
+        {
+          "id": 2,
+          "taskTitle": "功能实施与验证",
+          "taskCode": "RW202610130122",
+          "workResponsibleUserName": "陈宇",
+          "plannedStartTime": "2026-11-16 09:00:00",
+          "plannedEndTime": "2026-12-04 18:00:00",
+          "taskStatus": 0
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "设备巡检平台（进行中）",
+      "planCode": "JH202610120013",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-11-05 09:00:00",
+      "plannedEndTime": "2026-12-18 18:00:00",
+      "actualStartTime": "2026-11-06 09:00:00",
+      "actualEndTime": null,
+      "planProgress": 0,
+      "actualProgress": 0,
+      "approvalStatus": 1,
+      "workOrderTasks": [
+        {
+          "id": 1,
+          "taskTitle": "需求调研与方案编制",
+          "taskCode": "RW202610130131",
+          "workResponsibleUserName": "陈宇",
+          "plannedStartTime": "2026-11-05 09:00:00",
+          "plannedEndTime": "2026-12-18 18:00:00",
+          "actualStartTime": "2026-11-06 09:00:00",
+          "actualEndTime": null,
+          "taskStatus": 1
+        },
+        {
+          "id": 2,
+          "taskTitle": "功能实施与验证",
+          "taskCode": "RW202610130132",
+          "workResponsibleUserName": "王佳",
+          "plannedStartTime": "2026-11-05 09:00:00",
+          "plannedEndTime": "2026-12-18 18:00:00",
+          "actualStartTime": "2026-11-06 09:00:00",
+          "actualEndTime": null,
+          "taskStatus": 1
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "年度结算准备（跨年排期）",
+      "planCode": "JH202610120014",
+      "responsibleUserName": "李婷",
+      "plannedStartTime": "2026-12-14 09:00:00",
+      "plannedEndTime": "2027-02-05 18:00:00",
+      "actualStartTime": null,
+      "actualEndTime": null,
+      "planProgress": 0,
+      "actualProgress": 0,
+      "approvalStatus": 0,
+      "workOrderTasks": [
+        {
+          "id": 1,
+          "taskTitle": "需求调研与方案编制",
+          "taskCode": "RW202610130141",
+          "workResponsibleUserName": "王佳",
+          "plannedStartTime": "2026-12-14 09:00:00",
+          "plannedEndTime": "2027-02-05 18:00:00",
+          "actualStartTime": null,
+          "actualEndTime": null,
+          "taskStatus": 0
+        },
+        {
+          "id": 2,
+          "taskTitle": "功能实施与验证",
+          "taskCode": "RW202610130142",
+          "workResponsibleUserName": "刘洋",
+          "plannedStartTime": null,
+          "plannedEndTime": null,
+          "actualStartTime": null,
+          "actualEndTime": null,
+          "taskStatus": 0
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "接口治理（结束时间缺失）",
+      "planCode": "JH202610120015",
+      "responsibleUserName": "陈宇",
+      "plannedStartTime": "2026-10-19 09:00:00",
+      "plannedEndTime": "2026-11-10 18:00:00",
+      "actualStartTime": "2026-10-20 10:00:00",
+      "actualEndTime": null,
+      "planProgress": 60,
+      "actualProgress": 35,
+      "approvalStatus": 2,
+      "workOrderTasks": [
+        {
+          "id": 1,
+          "taskTitle": "需求调研与方案编制",
+          "taskCode": "RW202610130151",
+          "workResponsibleUserName": "刘洋",
+          "plannedStartTime": "2026-10-19 09:00:00",
+          "plannedEndTime": "2026-11-10 18:00:00",
+          "actualStartTime": "2026-10-20 10:00:00",
+          "actualEndTime": null,
+          "taskStatus": 1
+        },
+        {
+          "id": 2,
+          "taskTitle": "功能实施与验证",
+          "taskCode": "RW202610130152",
+          "workResponsibleUserName": "周敏",
+          "plannedStartTime": "2026-10-19 09:00:00",
+          "plannedEndTime": "2026-11-10 18:00:00",
+          "actualStartTime": "2026-10-20 10:00:00",
+          "actualEndTime": null,
+          "taskStatus": 1
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "移动工作台（提前开工）",
+      "planCode": "JH202610120016",
+      "responsibleUserName": "王佳",
+      "plannedStartTime": "2026-11-09 09:00:00",
+      "plannedEndTime": "2026-12-04 18:00:00",
+      "actualStartTime": "2026-11-06 08:30:00",
+      "actualEndTime": null,
+      "planProgress": 60,
+      "actualProgress": 35,
+      "approvalStatus": 2,
+      "workOrderTasks": [
+        {
+          "id": 1,
+          "taskTitle": "需求调研与方案编制",
+          "taskCode": "RW202610130161",
+          "workResponsibleUserName": "周敏",
+          "plannedStartTime": "2026-11-09 09:00:00",
+          "plannedEndTime": "2026-12-04 18:00:00",
+          "actualStartTime": "2026-11-06 08:30:00",
+          "actualEndTime": null,
+          "taskStatus": 1
+        },
+        {
+          "id": 2,
+          "taskTitle": "功能实施与验证",
+          "taskCode": "RW202610130162",
+          "workResponsibleUserName": "张明",
+          "plannedStartTime": "2026-11-09 09:00:00",
+          "plannedEndTime": "2026-12-04 18:00:00",
+          "actualStartTime": "2026-11-06 08:30:00",
+          "actualEndTime": null,
+          "taskStatus": 1
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "工单中心（延期完成）",
+      "planCode": "JH202610120017",
+      "responsibleUserName": "刘洋",
+      "plannedStartTime": "2026-10-12 09:00:00",
+      "plannedEndTime": "2026-11-03 18:00:00",
+      "actualStartTime": "2026-10-13 08:30:00",
+      "actualEndTime": "2026-11-06 15:00:00",
+      "planProgress": 100,
+      "actualProgress": 100,
+      "approvalStatus": 2,
+      "workOrderTasks": [
+        {
+          "id": 1,
+          "taskTitle": "需求调研与方案编制",
+          "taskCode": "RW202610130171",
+          "workResponsibleUserName": "张明",
+          "plannedStartTime": "2026-10-12 09:00:00",
+          "plannedEndTime": "2026-11-03 18:00:00",
+          "actualStartTime": "2026-10-13 08:30:00",
+          "actualEndTime": "2026-11-06 15:00:00",
+          "taskStatus": 2
+        },
+        {
+          "id": 2,
+          "taskTitle": "功能实施与验证",
+          "taskCode": "RW202610130172",
+          "workResponsibleUserName": "李婷",
+          "plannedStartTime": "2026-10-12 09:00:00",
+          "plannedEndTime": "2026-11-03 18:00:00",
+          "actualStartTime": "2026-10-13 08:30:00",
+          "actualEndTime": "2026-11-06 15:00:00",
+          "taskStatus": 2
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "知识库建设（未提交）",
+      "planCode": "JH202610120018",
+      "responsibleUserName": "周敏",
+      "plannedStartTime": "2026-11-23 09:00:00",
+      "plannedEndTime": "2026-12-25 18:00:00",
+      "actualStartTime": null,
+      "actualEndTime": null,
+      "planProgress": null,
+      "actualProgress": null,
+      "approvalStatus": 0,
+      "workOrderTasks": [
+        {
+          "id": 1,
+          "taskTitle": "需求调研与方案编制",
+          "taskCode": "RW202610130181",
+          "workResponsibleUserName": "李婷",
+          "plannedStartTime": "2026-11-23 09:00:00",
+          "plannedEndTime": "2026-12-25 18:00:00",
+          "actualStartTime": null,
+          "actualEndTime": null,
+          "taskStatus": 0
+        },
+        {
+          "id": 2,
+          "taskTitle": "功能实施与验证",
+          "taskCode": "RW202610130182",
+          "workResponsibleUserName": "陈宇",
+          "plannedStartTime": "2026-11-23 09:00:00",
+          "plannedEndTime": "2026-12-25 18:00:00",
+          "actualStartTime": null,
+          "actualEndTime": null,
+          "taskStatus": 0
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "经营报表升级（无任务字段）",
+      "planCode": "JH202610120019",
+      "responsibleUserName": "张明",
+      "plannedStartTime": "2026-11-16 09:00:00",
+      "plannedEndTime": "2026-12-18 18:00:00",
+      "actualStartTime": null,
+      "actualEndTime": null,
+      "planProgress": 0,
+      "actualProgress": 0,
+      "approvalStatus": 1
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{ 
+    "pageNum": 1,
+    "pageSize": 10,
+    "total": 21,
+    "totalPage": 3,
+    "records": [{
+        "id": 1,
+        "title": "测试计划1", // 计划名称
+        "planCode": "JH202610120001", // 计划编号
+        "responsibleUserName": "张明", // 负责人
+        "plannedStartTime": "2026-10-12 09:00:00", // 计划开始时间
+        "plannedEndTime": "2027-01-15 18:00:00", // 计划结束时间
+        "actualStartTime": "2026-10-13 08:30:00", // 实际开始时间
+        "actualEndTime": null, // 实际结束时间
+        "planProgress": 20, // 计划进度
+        "actualProgress": 30, // 实际进度
+        "approvalStatus": 1, // 计划状态 0-未提交 1-审批中 2-已通过 3-已驳回
+        "workOrderTasks": [{
+            "id": 3,
+            "taskTitle": "测试任务1", // 任务名称
+            "taskCode": "RW202610130001", // 任务编号
+            "workResponsibleUserName": "李婷", // 任务负责人
+            "plannedStartTime": "2026-10-13 10:00:00", // 计划开始时间
+            "plannedEndTime": "2027-02-23 12:00:00", // 计划结束时间
+            "actualStartTime": "2026-10-13 08:30:00", // 实际开始时间
+            "actualEndTime": "2027-03-20 15:30:00", // 实际结束时间
+            "taskStatus": 2, // 任务状态 0-未开始 1-进行中 2-已完成
+        }]
+    }]
+    }

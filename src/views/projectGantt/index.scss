@@ -1,0 +1,357 @@
+/* 页面尺寸与 G2 共用 CSS 变量，所有行高由 ROW_HEIGHT 统一维护。 */
+.gantt-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+  color: var(--el-text-color-primary);
+  .page-heading,
+  .schedule-toolbar,
+  .schedule-heading,
+  .legend,
+  .gantt-footer {
+    display: flex;
+    align-items: center;
+  }
+  .page-heading {
+    justify-content: space-between;
+    gap: 20px;
+    padding: 4px 0 20px;
+    flex-wrap: wrap;
+  }
+  h2 {
+    margin: 0 0 7px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+  .gantt-filters .el-form-item {
+    margin: 0;
+  }
+  .schedule-toolbar {
+    flex-shrink: 0;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 0 16px;
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
+  .schedule-heading {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .schedule-heading strong {
+    font-size: 14px;
+  }
+  .task-count {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+  .schedule-range {
+    font-size: 11px;
+    color: var(--el-text-color-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .legend {
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--el-text-color-regular);
+  }
+  .legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .legend i {
+    width: 11px;
+    height: 8px;
+    border-radius: 2px;
+  }
+  .legend .today-color {
+    background: #facc15;
+  }
+  /* 共用一个二维滚动容器，保证左右纵向同步，桌面横向滚动时任务列固定。 */
+  .gantt-scroll {
+    position: relative;
+    flex: 1;
+    min-height: 280px;
+    overflow: auto;
+    border: 1px solid var(--el-border-color-lighter);
+    border-radius: 6px;
+  }
+  .gantt-table {
+    min-height: 100%;
+  }
+  .gantt-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    height: 72px;
+    background: var(--el-fill-color-light);
+  }
+  .task-columns {
+    display: grid;
+    grid-template-columns: 290px 115px 115px 90px;
+    width: var(--left-width);
+    box-sizing: border-box;
+  }
+  .task-head {
+    position: sticky;
+    left: 0;
+    z-index: 6;
+    flex-shrink: 0;
+    align-items: center;
+    background: var(--el-fill-color-light);
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    font-size: 12px;
+  }
+  .task-head > div {
+    padding-left: 12px;
+  }
+  .name-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-right: 12px;
+  }
+  .tree-toggle-all {
+    padding: 3px 0;
+    border: 0;
+    background: transparent;
+    color: var(--el-color-primary);
+    cursor: pointer;
+    font-size: 11px;
+  }
+  .calendar-header {
+    flex: 1;
+  }
+  .period-groups,
+  .calendar-columns {
+    display: flex;
+    height: 36px;
+  }
+  .period-group {
+    flex-shrink: 0;
+    height: 36px;
+    box-sizing: border-box;
+    border-left: 1px solid var(--el-border-color-lighter);
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    line-height: 36px;
+    font-size: 12px;
+  }
+  .period-group span {
+    position: sticky;
+    left: calc(var(--left-width) + 8px);
+    display: inline-block;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  .calendar-cell {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    border-left: 1px solid var(--el-border-color-lighter);
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    text-align: center;
+    font-size: 11px;
+    line-height: 36px;
+  }
+  .calendar-cell.weekend {
+    color: var(--el-text-color-secondary);
+    background: var(--el-fill-color);
+  }
+  /* 今天统一为黄色，背景高亮和穿过进度条的标线采用相同语义。 */
+  .calendar-cell.today {
+    color: #713f12;
+    background: #fef08a;
+    font-weight: 600;
+  }
+  .gantt-body {
+    display: flex;
+    position: relative;
+  }
+  .task-tree {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    flex-shrink: 0;
+    width: var(--left-width);
+    background: var(--el-bg-color);
+    box-shadow: 3px 0 6px rgb(0 0 0 / 4%);
+  }
+  .task-row {
+    height: var(--row-height);
+    align-items: center;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    font-size: 12px;
+  }
+  .plan-row {
+    background: var(--el-fill-color-lighter);
+  }
+  .task-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding-right: 10px;
+    box-sizing: border-box;
+  }
+  .task-name-text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .plan-row .task-name-text {
+    font-weight: 600;
+  }
+  .node-kind {
+    flex-shrink: 0;
+    font-size: 10px;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .node-kind.plan {
+    color: var(--el-text-color-regular);
+    background: var(--el-fill-color-darker);
+  }
+  .node-kind.task {
+    color: #3978ec;
+    background: #edf4ff;
+  }
+  .tree-expander {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 16px;
+    height: 24px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    color: var(--el-text-color-secondary);
+  }
+  .tree-expander .expanded {
+    transform: rotate(90deg);
+  }
+  .leaf-marker {
+    flex-shrink: 0;
+    width: 5px;
+    height: 5px;
+    margin: 0 5px;
+    border-radius: 50%;
+    background: #a6b5c9;
+  }
+  .date-cell,
+  .owner-cell {
+    padding-left: 12px;
+    color: var(--el-text-color-regular);
+  }
+  .date-cell {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .date-cell span {
+    display: block;
+    line-height: 16px;
+  }
+  /* 下方四层使用完全相同的实际像素范围：时间背景、横向网格、G2、今日线。 */
+  .timeline-body {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .calendar-background,
+  .timeline-grid,
+  :deep(.gantt-canvas) {
+    position: absolute;
+    inset: 0;
+  }
+  .calendar-background {
+    display: flex;
+  }
+  .background-column {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    border-left: 1px solid var(--el-border-color-lighter);
+  }
+  .background-column.weekend {
+    background: var(--el-fill-color-lighter);
+  }
+  .timeline-row {
+    height: var(--row-height);
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+  }
+  .timeline-row.plan-row {
+    opacity: 0.6;
+  }
+  :deep(.gantt-canvas canvas) {
+    display: block;
+  }
+  .today-line {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #facc15;
+    pointer-events: none;
+  }
+  .today-line span {
+    position: absolute;
+    top: 0;
+    left: 3px;
+    padding: 2px 4px;
+    color: #713f12;
+    background: #fef08a;
+    border-radius: 3px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .empty-state {
+    position: sticky;
+    left: 0;
+    width: min(100%, 100vw - 100px);
+  }
+  .gantt-footer {
+    flex-shrink: 0;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+    font-size: 11px;
+    color: var(--el-text-color-secondary);
+  }
+  .all-loaded {
+    white-space: nowrap;
+  }
+  /* 窄屏保留独立图表滚动区，解除左列固定，确保仍能横向查看时间条。 */
+  @media (max-width: 768px) {
+    height: auto;
+    min-height: 100%;
+    padding: 12px;
+    .page-heading {
+      gap: 14px;
+    }
+    .gantt-scroll {
+      flex: none;
+      height: 420px;
+    }
+    .task-head,
+    .task-tree {
+      position: relative;
+      left: auto;
+    }
+    .period-group span {
+      position: static;
+    }
+    .gantt-footer {
+      flex-wrap: wrap;
+    }
+  }
+}
