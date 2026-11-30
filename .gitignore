@@ -8,10 +8,14 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+.pnpm-store
 dist
 dist-ssr
 stats.html
 *.local
+vite.config.ts.timestamp-*.mjs
+.agents
+.codex
 
 # Editor directories and files
 .vscode/*
