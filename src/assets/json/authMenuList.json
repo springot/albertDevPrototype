@@ -491,6 +491,20 @@
             "isAffix": false,
             "isKeepAlive": true
           }
+        },
+        {
+          "path": "/form/customForm",
+          "name": "customForm",
+          "component": "/form/customForm/index",
+          "meta": {
+            "icon": "Edit",
+            "title": "自定义表单配置页",
+            "isLink": "",
+            "isHide": false,
+            "isFull": false,
+            "isAffix": false,
+            "isKeepAlive": true
+          }
         }
       ]
     },

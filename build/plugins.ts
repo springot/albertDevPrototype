@@ -13,6 +13,7 @@ import NextDevTools from "vite-plugin-vue-devtools";
 import { codeInspectorPlugin } from "code-inspector-plugin";
 import { geekerMockPlugin } from "./mock/geeker";
 import { dataBoardMockPlugin } from "./mock/dataBoard";
+import { customFormLocalPlugin } from "./mock/customForm";
 
 /**
  * 创建 vite 插件
@@ -27,6 +28,7 @@ export const createVitePlugins = (viteEnv: ViteEnv): (PluginOption | PluginOptio
     // 本地开发 mock，避免示例接口依赖远端 mock 服务
     geekerMockPlugin(),
     dataBoardMockPlugin(),
+    customFormLocalPlugin(),
     // devTools
     VITE_DEVTOOLS && NextDevTools({ launchEditor: "code" }),
     // esLint 报错信息显示在浏览器界面上

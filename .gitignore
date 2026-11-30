@@ -13,6 +13,7 @@ dist
 dist-ssr
 stats.html
 *.local
+/local-data/custom-form.json
 vite.config.ts.timestamp-*.mjs
 .agents
 .codex
