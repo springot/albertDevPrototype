@@ -8,17 +8,12 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import sanitizeHtml from "sanitize-html";
 import type { Plugin } from "vite";
-import { renderReportDocument } from "../../src/views/form/reportConfig/document";
-import {
-  createReportElements,
-  REPORT_BLOCK_NAMES,
-  reportColor,
-  reportNumber,
-  type MarginText,
-  type ReportElements,
-  type SavedReport
-} from "../../src/views/form/reportConfig/model";
+import { renderReportDocument } from "../../src/views/form/reportConfig/document.js";
+import { createReportElements, REPORT_BLOCK_NAMES, reportColor, reportNumber } from "../../src/views/form/reportConfig/model.js";
 import { readJson, RequestError, sendJson } from "./localRequest";
+
+type ReportElements = ReturnType<typeof cleanElements>;
+type SavedReport = { content: unknown[]; elements: ReportElements; fileName: string };
 
 const runBrowser = promisify(execFile);
 const fileNamePattern = /^report-\d+-[0-9a-f-]{36}\.pdf$/;
@@ -66,10 +61,10 @@ function cleanHtml(html: string) {
   });
 }
 
-function cleanElements(value: unknown): ReportElements {
+function cleanElements(value: unknown) {
   const defaults = createReportElements();
   const input = asRecord(value);
-  const cleanMargin = (source: unknown, fallback: MarginText): MarginText => {
+  const cleanMargin = (source: unknown, fallback: { size: number; align: "left" | "center" | "right" }) => {
     const entry = asRecord(source);
     const align = entry.align;
     return {

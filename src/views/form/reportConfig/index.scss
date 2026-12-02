@@ -5,7 +5,7 @@
   height: 100%;
   padding: 0;
   overflow: hidden;
-  color: var(--el-text-color-primary);
+  color: #303133;
 }
 
 .report-config-toolbar,
@@ -19,7 +19,7 @@
 .report-config-toolbar {
   justify-content: space-between;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--el-border-color-light);
+  border-bottom: 1px solid #e4e7ed;
 }
 
 .report-config-toolbar h2,
@@ -31,7 +31,7 @@
 
 .report-config-actions a,
 .report-config-page .report-preview-frame + p a {
-  color: var(--el-color-primary);
+  color: #409eff;
 }
 
 .report-config-layout {
@@ -45,11 +45,11 @@
 .report-config-properties {
   min-width: 0;
   overflow: auto;
-  background: var(--el-bg-color);
+  background: #ffffff;
 }
 
 .report-config-library {
-  border-right: 1px solid var(--el-border-color-light);
+  border-right: 1px solid #e4e7ed;
 }
 
 .report-config-library .ant-collapse {
@@ -72,22 +72,22 @@
   padding: 6px 3px;
   font: inherit;
   font-size: 12px;
-  color: var(--el-text-color-regular);
+  color: #606266;
   cursor: grab;
-  background: var(--el-fill-color-blank);
-  border: 1px solid var(--el-border-color-light);
+  background: #ffffff;
+  border: 1px solid #e4e7ed;
   border-radius: 5px;
 }
 
 .report-block-button svg {
   width: 20px;
   height: 20px;
-  color: var(--el-color-primary);
+  color: #409eff;
 }
 
 .report-block-button:enabled:hover {
-  color: var(--el-color-primary);
-  border-color: var(--el-color-primary);
+  color: #409eff;
+  border-color: #409eff;
 }
 
 .report-block-button:disabled {
@@ -121,11 +121,11 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: var(--el-bg-color-page);
+  background: #f2f3f5;
 }
 
 .report-editor-toolbar {
-  border-bottom: 1px solid var(--el-border-color-light);
+  border-bottom: 1px solid #e4e7ed;
 }
 
 .report-editor-scroll {
@@ -210,7 +210,7 @@
 
 .report-editor-content .report-block:hover,
 .report-editor-content .report-block.report-block-active {
-  border-color: var(--el-color-primary);
+  border-color: #409eff;
 }
 
 .report-editor-content .report-cover {
@@ -258,7 +258,7 @@
 }
 
 .report-editor-content .report-page.report-block-active {
-  border-color: var(--el-color-primary);
+  border-color: #409eff;
 }
 
 .report-editor-content .report-page:last-child {
@@ -312,7 +312,7 @@
 
 .report-config-properties {
   padding: 16px;
-  border-left: 1px solid var(--el-border-color-light);
+  border-left: 1px solid #e4e7ed;
 }
 
 .report-config-properties h3 {
@@ -327,7 +327,7 @@
   min-width: 0;
   padding: 8px 10px 0;
   margin: 0 0 12px;
-  border: 1px solid var(--el-border-color-light);
+  border: 1px solid #e4e7ed;
   border-radius: 5px;
 }
 
@@ -351,7 +351,7 @@
 .report-config-hint {
   margin: 0;
   font-size: 13px;
-  color: var(--el-text-color-secondary);
+  color: #909399;
 }
 
 .report-config-snapshot {

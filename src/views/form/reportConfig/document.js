@@ -1,6 +1,6 @@
-import { escapeHtml, reportColor, reportNumber, type ReportBlock, type ReportElements } from "./model";
+import { escapeHtml, reportColor, reportNumber } from "./model.js";
 
-export function renderReportBlock(block: ReportBlock, editing = false, content = ""): string {
+export function renderReportBlock(block, editing = false, content = "") {
   switch (block.kind) {
     case "cover": {
       const details = [
@@ -30,14 +30,14 @@ export function renderReportBlock(block: ReportBlock, editing = false, content =
   }
 }
 
-export function renderReportDocument(body: string, elements: ReportElements) {
+export function renderReportDocument(body, elements) {
   const { header, footer, watermark, background } = elements;
   const paper = background.enabled ? reportColor(background.color, "#ffffff") : "#ffffff";
   const top = header.enabled ? 24 : 17;
   const bottom = footer.enabled ? 24 : 17;
-  const marginText = (position: "top" | "bottom", element: ReportElements["header"]) => {
+  const marginText = (position, element) => {
     if (!element.enabled) return "";
-    const escaped = Array.from(element.text, char => `\\${char.codePointAt(0)!.toString(16)} `).join("");
+    const escaped = Array.from(element.text, char => `\\${char.codePointAt(0).toString(16)} `).join("");
     const size = reportNumber(element.size, 8, 48, 12);
     return `@${position}-${element.align} { content: "${escaped}"; color: #526174;
       font: ${size}px/1.3 "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }

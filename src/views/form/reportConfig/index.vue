@@ -213,10 +213,9 @@
   </section>
 </template>
 
-<script setup lang="ts" name="reportConfig">
-import type { FormRule, Options } from "@form-create/ant-design-vue";
+<script setup name="reportConfig">
 import { Collection, Document, Files, Minus, Notebook, Tickets } from "@element-plus/icons-vue";
-import { SlateEditor, SlateTransforms, type IDomEditor, type SlateDescendant } from "@wangeditor/editor";
+import { SlateEditor, SlateTransforms } from "@wangeditor/editor";
 import { Editor, Toolbar } from "@wangeditor/editor-for-vue";
 import {
   Button,
@@ -237,27 +236,18 @@ import { ElMessage } from "element-plus";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from "vue";
 import { loadFillableForm } from "@/views/form/customForm/api";
 import { useBusinessFormRenderer } from "@/views/form/customForm/designer";
-import { loadReport, previewReport, reportFileUrl, saveReport } from "./api";
-import { captureReportCurves } from "./curveImage";
+import { loadReport, previewReport, reportFileUrl, saveReport } from "./api.js";
+import { captureReportCurves } from "./curveImage.js";
 import {
   createReportNode,
   isEmptyParagraph,
   isReportNode,
   isReportPage,
   restoreReportPages,
-  withoutTrailingEmptyParagraph,
-  type ReportNode
-} from "./editor";
-import { snapshotForm } from "./formSnapshot";
-import {
-  createReportElements,
-  REPORT_BLOCK_NAMES,
-  REPORT_ELEMENT_NAMES,
-  type BlockKind,
-  type ElementKind,
-  type MarginText,
-  type ReportBlock
-} from "./model";
+  withoutTrailingEmptyParagraph
+} from "./editor.js";
+import { snapshotForm } from "./formSnapshot.js";
+import { createReportElements, REPORT_BLOCK_NAMES, REPORT_ELEMENT_NAMES } from "./model.js";
 import "@wangeditor/editor/dist/css/style.css";
 
 const renderer = useBusinessFormRenderer();
@@ -269,8 +259,8 @@ const palette = [
   { kind: "page", icon: Files },
   { kind: "divider", icon: Minus },
   { kind: "form", icon: Tickets }
-] as const;
-const elementKinds = Object.keys(REPORT_ELEMENT_NAMES) as ElementKind[];
+];
+const elementKinds = Object.keys(REPORT_ELEMENT_NAMES);
 const dragType = "application/x-geeker-report-block";
 const editorConfig = { placeholder: "拖入报告组件或直接输入内容", scroll: false, EXTEND_CONF: { reportPages: true } };
 const toolbarConfig = {
@@ -300,15 +290,15 @@ const openPanels = ref(["blocks", "elements"]);
 const loading = ref(true);
 const saving = ref(false);
 const importing = ref(false);
-const editor = shallowRef<IDomEditor>();
-const initialContent = shallowRef<SlateDescendant[]>();
-const canvas = ref<HTMLDivElement>();
-const snapshotRoot = ref<HTMLDivElement>();
-const snapshot = shallowRef<{ rules: FormRule[]; options: Options }>();
+const editor = shallowRef();
+const initialContent = shallowRef();
+const canvas = ref();
+const snapshotRoot = ref();
+const snapshot = shallowRef();
 const elements = reactive(createReportElements());
-const selectedBlock = shallowRef<ReportBlock>();
-const activePageId = ref<string>();
-const activeElement = ref<ElementKind>();
+const selectedBlock = shallowRef();
+const activePageId = ref();
+const activeElement = ref();
 const savedFile = ref("");
 const previewOpen = ref(false);
 const previewing = ref(false);
@@ -323,29 +313,29 @@ const activeMargin = computed(() => {
   const kind = activeElement.value;
   return kind === "header" || kind === "footer" ? elements[kind] : undefined;
 });
-const marginTextStyle = (item: MarginText) => ({ fontSize: `${item.size}px`, textAlign: item.align });
+const marginTextStyle = item => ({ fontSize: `${item.size}px`, textAlign: item.align });
 const watermarkStyle = computed(() => ({
   fontSize: `${elements.watermark.size}px`,
   opacity: elements.watermark.opacity / 100,
   transform: `translate(-50%, -50%) rotate(${elements.watermark.angle}deg)`
 }));
-const inputValue = (event: Event) => (event.target as HTMLInputElement).value;
-const errorText = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
+const inputValue = event => event.target.value;
+const errorText = (error, fallback) => (error instanceof Error ? error.message : fallback);
 
-function toggleElement(kind: ElementKind, enabled: boolean) {
+function toggleElement(kind, enabled) {
   elements[kind].enabled = enabled;
   if (enabled) selectElement(kind);
   else if (activeElement.value === kind) activeElement.value = undefined;
 }
 
-function selectElement(kind: ElementKind) {
+function selectElement(kind) {
   selectedBlock.value = undefined;
   activeElement.value = kind;
   highlightBlock();
 }
 
-function selectFromCanvas(event: MouseEvent) {
-  const target = event.target as HTMLElement;
+function selectFromCanvas(event) {
+  const { target } = event;
   const pageId = target.closest("[data-report-page]")?.getAttribute("data-report-page");
   if (pageId) activePageId.value = pageId;
   const id = target.closest("[data-report-block]")?.getAttribute("data-report-block");
@@ -357,10 +347,10 @@ function selectFromCanvas(event: MouseEvent) {
   }
 }
 
-function findReportBlock(id: string | null | undefined) {
+function findReportBlock(id) {
   const current = editor.value;
   if (!current || !id) return;
-  for (const entry of SlateEditor.nodes<ReportNode>(current, {
+  for (const entry of SlateEditor.nodes(current, {
     at: [],
     match: node => isReportNode(node) && node.block.id === id
   })) {
@@ -382,13 +372,13 @@ function refreshSelectedBlock() {
   requestAnimationFrame(highlightBlock);
 }
 
-function patchBlock(patch: Partial<ReportBlock>) {
+function patchBlock(patch) {
   const current = editor.value;
   const block = selectedBlock.value;
   const entry = findReportBlock(block?.id);
   if (!current || !block || !entry) return;
-  const next = { ...block, ...patch } as ReportBlock;
-  SlateTransforms.setNodes<ReportNode>(current, { block: next }, { at: entry[1], voids: true });
+  const next = { ...block, ...patch };
+  SlateTransforms.setNodes(current, { block: next }, { at: entry[1], voids: true });
   selectedBlock.value = next;
   requestAnimationFrame(highlightBlock);
 }
@@ -401,19 +391,19 @@ function removeBlock() {
   selectedBlock.value = undefined;
 }
 
-function startDrag(event: DragEvent, kind: BlockKind) {
+function startDrag(event, kind) {
   event.dataTransfer?.setData(dragType, kind);
   if (event.dataTransfer) event.dataTransfer.effectAllowed = "copy";
 }
 
-function allowDrop(event: DragEvent) {
+function allowDrop(event) {
   if (!event.dataTransfer?.types.includes(dragType)) return;
   event.preventDefault();
   event.dataTransfer.dropEffect = "copy";
 }
 
-function dropBlock(event: DragEvent) {
-  const kind = (event.dataTransfer?.getData(dragType) ?? "") as BlockKind;
+function dropBlock(event) {
+  const kind = event.dataTransfer?.getData(dragType) ?? "";
   if (!Object.hasOwn(REPORT_BLOCK_NAMES, kind)) return;
   event.preventDefault();
   event.stopPropagation();
@@ -433,7 +423,7 @@ function dropBlock(event: DragEvent) {
   void addBlock(kind, position);
 }
 
-function insertionIndex(current: IDomEditor, children: SlateDescendant[], y: number) {
+function insertionIndex(current, children, y) {
   const index = children.findIndex(node => {
     const bounds = current.toDOMNode(node).getBoundingClientRect();
     return y < bounds.top + bounds.height / 2;
@@ -446,15 +436,14 @@ async function importForm() {
   if (!result) throw new Error("请先在自定义表单配置页保存表单");
   const { definition, entry } = result;
   const rules = renderer.parseJson(JSON.stringify(definition.rules));
-  const [storedOptions] = renderer.parseJson(JSON.stringify([definition.options]));
-  const options = storedOptions as Options;
+  const [options] = renderer.parseJson(JSON.stringify([definition.options]));
   snapshot.value = {
     rules,
     options: { ...options, submitBtn: false, resetBtn: false, formData: { ...options.formData, ...entry?.values } }
   };
   try {
     await nextTick();
-    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     const root = snapshotRoot.value;
     if (!root?.querySelector(".form-create")) throw new Error("自定义表单渲染失败");
     const curves = await captureReportCurves(root, entry?.curveQueries);
@@ -465,11 +454,11 @@ async function importForm() {
   }
 }
 
-function contentEnd(children: SlateDescendant[]) {
+function contentEnd(children) {
   return children.length - (isEmptyParagraph(children.at(-1)) ? 1 : 0);
 }
 
-async function addBlock(kind: BlockKind, position?: { pageId?: string; index: number }) {
+async function addBlock(kind, position) {
   const current = editor.value;
   if (!current || (kind === "form" && importing.value)) return;
   try {
@@ -582,7 +571,7 @@ onMounted(async () => {
     const report = await loadReport();
     if (report) {
       Object.assign(elements, report.elements);
-      initialContent.value = restoreReportPages(report.content as SlateDescendant[]);
+      initialContent.value = restoreReportPages(report.content);
       savedFile.value = report.fileName;
     }
   } catch (error) {

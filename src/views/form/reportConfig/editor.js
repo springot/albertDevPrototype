@@ -1,25 +1,23 @@
-import { Boot, SlateElement, SlateText, SlateTransforms, type IDomEditor, type SlateDescendant } from "@wangeditor/editor";
+import { Boot, SlateElement, SlateText, SlateTransforms } from "@wangeditor/editor";
 import { h } from "snabbdom";
-import { renderReportBlock } from "./document";
-import { REPORT_BLOCK_NAMES, type BlockKind, type ReportBlock } from "./model";
+import { renderReportBlock } from "./document.js";
+import { REPORT_BLOCK_NAMES } from "./model.js";
 
 const nodeType = "report-block";
-export type ReportNode = SlateElement & { type: typeof nodeType; block: ReportBlock };
-type ReportPageNode = ReportNode & { block: ReportBlock & { kind: "page" } };
 
-export function isReportNode(node: unknown): node is ReportNode {
-  return SlateElement.isElement(node) && (node as ReportNode).type === nodeType;
+export function isReportNode(node) {
+  return SlateElement.isElement(node) && node.type === nodeType;
 }
 
-export function isReportPage(node: unknown): node is ReportPageNode {
+export function isReportPage(node) {
   return isReportNode(node) && node.block.kind === "page";
 }
 
-function emptyParagraph(): SlateDescendant {
-  return { type: "paragraph", children: [{ text: "" }] } as SlateDescendant;
+function emptyParagraph() {
+  return { type: "paragraph", children: [{ text: "" }] };
 }
 
-export function isEmptyParagraph(node: SlateDescendant | undefined) {
+export function isEmptyParagraph(node) {
   return (
     SlateElement.isElement(node) &&
     "type" in node &&
@@ -28,14 +26,14 @@ export function isEmptyParagraph(node: SlateDescendant | undefined) {
   );
 }
 
-export function withoutTrailingEmptyParagraph(html: string) {
+export function withoutTrailingEmptyParagraph(html) {
   return html.replace(/<p(?:\s[^>]*)?>(?:<br\s*\/?>)?<\/p>$/, "");
 }
 
-export function createReportNode(kind: BlockKind, form?: { title: string; html: string }): ReportNode {
+export function createReportNode(kind, form) {
   const id = `report-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   const style = { size: 24, color: "#1f2937", bold: true };
-  const blocks: Record<BlockKind, ReportBlock> = {
+  const blocks = {
     cover: { id, kind: "cover", title: "报告名称", unit: "", author: "", date: "" },
     heading: { id, kind: "heading", title: "章节标题", ...style },
     paragraph: { id, kind: "paragraph", title: "", text: "在右侧填写正文内容", ...style, size: 16, bold: false },
@@ -43,12 +41,12 @@ export function createReportNode(kind: BlockKind, form?: { title: string; html: 
     divider: { id, kind: "divider" },
     form: { id, kind: "form", title: form?.title ?? "自定义表单", html: form?.html ?? "" }
   };
-  return { type: nodeType, block: blocks[kind], children: kind === "page" ? [emptyParagraph()] : [{ text: "" }] } as ReportNode;
+  return { type: nodeType, block: blocks[kind], children: kind === "page" ? [emptyParagraph()] : [{ text: "" }] };
 }
 
-export function restoreReportPages(content: SlateDescendant[]) {
-  const result: SlateDescendant[] = [];
-  let body: ReportNode | undefined;
+export function restoreReportPages(content) {
+  const result = [];
+  let body;
   for (const node of content) {
     if (isReportNode(node) && node.block.kind === "cover") {
       result.push(node);
@@ -72,7 +70,7 @@ export function restoreReportPages(content: SlateDescendant[]) {
 
 if (!import.meta.hot?.data.reportBlockRegistered) {
   Boot.registerModule({
-    editorPlugin<T extends IDomEditor>(editor: T) {
+    editorPlugin(editor) {
       const { isVoid, normalizeNode } = editor;
       editor.isVoid = element => (isReportNode(element) && !isReportPage(element)) || isVoid(element);
       if (!editor.getConfig().EXTEND_CONF?.reportPages) return editor;
@@ -114,8 +112,7 @@ if (!import.meta.hot?.data.reportBlockRegistered) {
     renderElems: [
       {
         type: nodeType,
-        renderElem(element, children) {
-          const { block } = element as ReportNode;
+        renderElem({ block }, children) {
           if (block.kind === "page") {
             return h(
               "section.report-page",
@@ -133,8 +130,7 @@ if (!import.meta.hot?.data.reportBlockRegistered) {
     elemsToHtml: [
       {
         type: nodeType,
-        elemToHtml(element, childrenHtml) {
-          const node = element as ReportNode;
+        elemToHtml(node, childrenHtml) {
           const content = isEmptyParagraph(node.children.at(-1)) ? withoutTrailingEmptyParagraph(childrenHtml) : childrenHtml;
           return renderReportBlock(node.block, false, content);
         }

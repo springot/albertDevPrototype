@@ -2,29 +2,18 @@ import dayjs from "dayjs";
 import uPlot from "uplot";
 import { queryCurve } from "@/views/form/customForm/api";
 import { curveStroke, getCurveChartData, getCurveChartOptions } from "@/views/form/customForm/curveChart";
-import {
-  CURVE_FREQUENCIES,
-  CURVE_TIME_FORMAT,
-  type CurveQueries,
-  type CurveQuery,
-  type CurveResult
-} from "@/views/form/customForm/model";
+import { CURVE_FREQUENCIES, CURVE_TIME_FORMAT } from "@/views/form/customForm/model";
 
-export interface ReportCurveImage {
-  src: string;
-  alt: string;
-}
-
-async function renderCurveImage(result: CurveResult, query: CurveQuery, isSample: boolean): Promise<ReportCurveImage> {
+async function renderCurveImage(result, query, isSample) {
   const width = 760;
   const height = 300;
   const headerHeight = 62;
   const legendHeight = 28;
   const title = isSample ? "uPlot 曲线图（示例数据）" : "uPlot 曲线图";
   const names = result.series.map(series => series.name);
-  let chart: uPlot | undefined;
+  let chart;
   try {
-    const source = await new Promise<HTMLCanvasElement>(resolve => {
+    const source = await new Promise(resolve => {
       chart = new uPlot(
         {
           ...getCurveChartOptions(result),
@@ -74,17 +63,17 @@ async function renderCurveImage(result: CurveResult, query: CurveQuery, isSample
   }
 }
 
-export async function captureReportCurves(root: HTMLElement, queries: CurveQueries = {}) {
+export async function captureReportCurves(root, queries = {}) {
   const now = dayjs();
   const sample = { name: "机组功率", start: now.subtract(1, "day").unix(), end: now.unix(), frequency: 3600 };
-  const nodes = Array.from(root.querySelectorAll<HTMLElement>("[data-report-uplot]"));
+  const nodes = Array.from(root.querySelectorAll("[data-report-uplot]"));
   const images = await Promise.all(
     nodes.map(async node => {
       const saved = queries[node.dataset.reportUplot ?? ""];
       const query = saved ?? sample;
       const result = await queryCurve(query);
       const image = result.series.length ? await renderCurveImage(result, query, !saved) : null;
-      return [node, image] as const;
+      return [node, image];
     })
   );
   return new Map(images);

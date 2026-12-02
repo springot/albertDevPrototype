@@ -1,9 +1,6 @@
-import type { ReportDraft, ReportElements, SavedReport } from "./model";
-
-type RenderReport = { body: string; elements: ReportElements };
 const endpoint = `${import.meta.env.BASE_URL}mock/report`;
 
-async function request(resource: string, body?: object) {
+async function request(resource, body) {
   const response = await fetch(`${endpoint}/${resource}`, {
     method: body ? "POST" : "GET",
     ...(body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
@@ -15,17 +12,17 @@ async function request(resource: string, body?: object) {
   return response;
 }
 
-export async function loadReport(): Promise<SavedReport | null> {
+export async function loadReport() {
   const result = await (await request("draft")).json();
   return result.report;
 }
 
-export async function previewReport(report: RenderReport): Promise<Blob> {
+export async function previewReport(report) {
   return (await request("preview", report)).blob();
 }
 
-export async function saveReport(report: ReportDraft & RenderReport): Promise<{ fileName: string }> {
+export async function saveReport(report) {
   return (await request("save", report)).json();
 }
 
-export const reportFileUrl = (fileName: string) => `${endpoint}/file?name=${encodeURIComponent(fileName)}`;
+export const reportFileUrl = fileName => `${endpoint}/file?name=${encodeURIComponent(fileName)}`;

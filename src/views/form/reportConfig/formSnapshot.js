@@ -1,5 +1,4 @@
-import { escapeHtml } from "./model";
-import type { ReportCurveImage } from "./curveImage";
+import { escapeHtml } from "./model.js";
 
 const structuralTags = new Set([
   "div",
@@ -36,12 +35,12 @@ const structuralTags = new Set([
   "code"
 ]);
 
-function valueText(value: string) {
+function valueText(value) {
   return `<span class="report-field-value">${escapeHtml(value || "—")}</span>`;
 }
 
-export function snapshotForm(root: HTMLElement, curves: ReadonlyMap<HTMLElement, ReportCurveImage | null>): string {
-  function render(node: Node): string {
+export function snapshotForm(root, curves) {
+  function render(node) {
     if (node.nodeType === Node.TEXT_NODE) return escapeHtml(node.textContent ?? "");
     if (!(node instanceof HTMLElement) || node.hidden || node.style.display === "none") return "";
     if (node.matches("script, style, iframe, template, colgroup, button:not(.ant-switch), .ant-select-selection-search"))
