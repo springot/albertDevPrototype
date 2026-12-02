@@ -505,6 +505,34 @@
             "isAffix": false,
             "isKeepAlive": true
           }
+        },
+        {
+          "path": "/form/customFormFill",
+          "name": "customFormFill",
+          "component": "/form/customFormFill/index",
+          "meta": {
+            "icon": "Document",
+            "title": "自定义表单填写页",
+            "isLink": "",
+            "isHide": false,
+            "isFull": false,
+            "isAffix": false,
+            "isKeepAlive": false
+          }
+        },
+        {
+          "path": "/form/reportConfig",
+          "name": "reportConfig",
+          "component": "/form/reportConfig/index",
+          "meta": {
+            "icon": "Files",
+            "title": "报告配置",
+            "isLink": "",
+            "isHide": false,
+            "isFull": false,
+            "isAffix": false,
+            "isKeepAlive": true
+          }
         }
       ]
     },

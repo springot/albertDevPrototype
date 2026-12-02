@@ -1,5 +1,5 @@
 <template>
-  <div class="business-curve">
+  <div class="business-curve" :data-report-uplot="curveId">
     <div class="business-curve__filters">
       <label>
         <span>曲线名称</span>
@@ -38,11 +38,18 @@
 import { Button, DatePicker, Input, Select } from "ant-design-vue";
 import zhCN from "ant-design-vue/es/locale/zh_CN";
 import dayjs, { type Dayjs } from "dayjs";
-import { computed, ref, shallowRef, useId } from "vue";
-import type uPlot from "uplot";
+import { computed, inject, onMounted, ref, shallowRef, useId } from "vue";
 import CommonUplotChart from "@/components/CommonUplotChart/index.vue";
 import { queryCurve } from "./api";
-import { CURVE_FREQUENCIES, CURVE_TIME_FORMAT, type CurveResult } from "./model";
+import { curveQueriesKey, getCurveChartData, getCurveChartOptions } from "./curveChart";
+import { CURVE_FREQUENCIES, CURVE_TIME_FORMAT, type CurveQuery, type CurveResult } from "./model";
+
+const props = defineProps<{ formCreateInject?: { rule?: { _fc_id?: string; name?: string; field?: string } } }>();
+const curveId = computed(() => {
+  const rule = props.formCreateInject?.rule;
+  return rule?._fc_id || rule?.name || rule?.field || "";
+});
+const savedQueries = inject(curveQueriesKey, null);
 
 const now = dayjs().millisecond(0);
 const frequencyId = useId();
@@ -54,35 +61,10 @@ const isError = ref(false);
 const status = ref("可查询机组功率、耗气量的本地示例数据");
 const result = shallowRef<CurveResult>();
 
-const chartData = computed<uPlot.AlignedData | null>(() =>
-  result.value?.series.length ? [result.value.timestamps, ...result.value.series.map(series => series.values)] : null
-);
-const chartOptions = computed<Omit<uPlot.Options, "width" | "height" | "hooks">>(() => ({
-  title: "uplot曲线图",
-  legend: { live: false },
-  scales: { x: { time: true } },
-  axes: [
-    {
-      space: 96,
-      values: (_self, ticks, _axisIndex, _space, increment) => {
-        const format = increment >= 86400 ? "MM-DD" : increment >= 60 ? "MM-DD HH:mm" : "HH:mm:ss";
-        return ticks.map(tick => dayjs.unix(tick).format(format));
-      }
-    },
-    {}
-  ],
-  series: [
-    { value: (_self, value) => (value == null ? "" : dayjs.unix(value).format(CURVE_TIME_FORMAT)) },
-    ...(result.value?.series ?? []).map((series, index) => ({
-      label: series.name,
-      stroke: index === 0 ? "#1677ff" : "#13a075",
-      width: 2,
-      ...(result.value?.timestamps.length === 1 && { points: { show: true } })
-    }))
-  ]
-}));
+const chartData = computed(() => (result.value?.series.length ? getCurveChartData(result.value) : null));
+const chartOptions = computed(() => getCurveChartOptions(result.value));
 
-async function search() {
+function search() {
   if (loading.value) return;
   const keyword = name.value.trim();
   const [start, end] = range.value ?? [];
@@ -92,13 +74,18 @@ async function search() {
     return;
   }
 
+  return loadCurve({ name: keyword, start: start.unix(), end: end.unix(), frequency: frequency.value });
+}
+
+async function loadCurve(query: CurveQuery) {
   loading.value = true;
   isError.value = false;
   status.value = "";
   result.value = undefined;
   try {
-    result.value = await queryCurve({ name: keyword, start: start.unix(), end: end.unix(), frequency: frequency.value });
+    result.value = await queryCurve(query);
     if (!result.value.series.length) status.value = "未查询到匹配的曲线";
+    else if (savedQueries && curveId.value) savedQueries.value = { ...savedQueries.value, [curveId.value]: query };
   } catch (error) {
     isError.value = true;
     status.value = error instanceof Error ? error.message : "曲线查询失败";
@@ -106,6 +93,15 @@ async function search() {
     loading.value = false;
   }
 }
+
+onMounted(() => {
+  const query = savedQueries?.value[curveId.value];
+  if (!query) return;
+  name.value = query.name;
+  range.value = [dayjs.unix(query.start), dayjs.unix(query.end)];
+  frequency.value = query.frequency;
+  void loadCurve(query);
+});
 </script>
 
 <style scoped lang="scss">

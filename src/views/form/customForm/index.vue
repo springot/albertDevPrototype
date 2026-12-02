@@ -7,14 +7,12 @@
 <script setup lang="ts" name="customForm">
 import FcDesigner, { type Config } from "@form-create/antd-designer";
 import type { Options } from "@form-create/ant-design-vue";
-import Antd from "ant-design-vue";
 import { ElMessage } from "element-plus";
-import { getCurrentInstance, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { loadForm, saveForm } from "./api";
-import { businessMenu, businessRules } from "./designer";
+import { businessMenu, createBusinessRules, useBusinessFormRenderer } from "./designer";
 
-getCurrentInstance()?.appContext.app.use(Antd);
-
+const renderer = useBusinessFormRenderer();
 const designer = ref<InstanceType<typeof FcDesigner>>();
 const config: Config = { showSaveBtn: true, showAi: false };
 const loading = ref(true);
@@ -24,11 +22,11 @@ onMounted(async () => {
   const instance = designer.value;
   if (!instance) return;
   instance.addMenu({ ...businessMenu });
-  instance.addComponent(businessRules);
+  instance.addComponent(createBusinessRules());
   try {
     const definition = await loadForm();
     if (!definition) return;
-    const [options] = FcDesigner.formCreate.parseJson(JSON.stringify([definition.options]));
+    const [options] = renderer.parseJson(JSON.stringify([definition.options]));
     instance.setOption(options as Options);
     instance.setRule(JSON.stringify(definition.rules));
   } catch (error) {

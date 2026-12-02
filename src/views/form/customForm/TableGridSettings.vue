@@ -45,12 +45,20 @@
 
 <script setup lang="ts">
 import { Button, Form, Input, Radio, Select } from "ant-design-vue";
-import { computed, ref, useId, watch } from "vue";
+import { computed, inject, ref, useId, watch } from "vue";
 import { createBusinessId, createDefaultGrid, getColumnWidth, MAX_TABLE_ITEMS, type TableGrid } from "./model";
+import { reindexTableValue, type TableValue, updateFormTableValue } from "./tableValue";
+
+type DesignerState = {
+  activeRule?: { field?: string; value?: TableValue } | null;
+  getFormData: () => Record<string, unknown>;
+  setFormData: (data: Record<string, unknown>) => void;
+};
 
 const props = defineProps<{ modelValue?: TableGrid }>();
 const emit = defineEmits<{ "update:modelValue": [value: TableGrid] }>();
 
+const designer = inject<{ setupState: DesignerState } | null>("designer", null);
 const defaultGrid = createDefaultGrid();
 const columnSelectId = useId();
 const grid = computed(() => props.modelValue ?? defaultGrid);
@@ -75,7 +83,7 @@ watch(
 function addItem(key: keyof TableGrid, label: string) {
   const items = grid.value[key];
   if (items.length >= MAX_TABLE_ITEMS) return;
-  emit("update:modelValue", {
+  replaceGrid({
     ...grid.value,
     [key]: [...items, { id: createBusinessId(), name: `${label} ${items.length + 1}` }]
   });
@@ -84,17 +92,34 @@ function addItem(key: keyof TableGrid, label: string) {
 function removeItem(key: keyof TableGrid, id: string) {
   if (grid.value[key].length <= 1) return;
   if (key === "rows") {
-    emit("update:modelValue", { ...grid.value, rows: grid.value.rows.filter(row => row.id !== id) });
+    replaceGrid({ ...grid.value, rows: grid.value.rows.filter(row => row.id !== id) });
     return;
   }
   const columns = grid.value.columns.filter(column => column.id !== id);
-  emit("update:modelValue", {
+  replaceGrid({
     ...grid.value,
     columns: columns.map(column => ({
       ...column,
       width: getColumnWidth(column, columns.length) < columns.length ? column.width : undefined
     }))
   });
+}
+
+function beforeStructureChange(previous: TableGrid, next: TableGrid) {
+  const state = designer?.setupState;
+  const rule = state?.activeRule;
+  if (!state || !rule?.field) return;
+
+  const reindex = (value: TableValue | undefined) => reindexTableValue(value, previous, next);
+  rule.value = reindex(rule.value);
+
+  const formData = updateFormTableValue(state.getFormData(), rule.field, reindex);
+  state.setFormData(formData as Record<string, unknown>);
+}
+
+function replaceGrid(next: TableGrid) {
+  beforeStructureChange(grid.value, next);
+  emit("update:modelValue", next);
 }
 
 function renameItem(key: keyof TableGrid, id: string, name: string) {

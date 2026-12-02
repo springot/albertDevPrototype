@@ -14,6 +14,7 @@ import { codeInspectorPlugin } from "code-inspector-plugin";
 import { geekerMockPlugin } from "./mock/geeker";
 import { dataBoardMockPlugin } from "./mock/dataBoard";
 import { customFormLocalPlugin } from "./mock/customForm";
+import { reportLocalPlugin } from "./mock/report";
 
 /**
  * 创建 vite 插件
@@ -29,6 +30,7 @@ export const createVitePlugins = (viteEnv: ViteEnv): (PluginOption | PluginOptio
     geekerMockPlugin(),
     dataBoardMockPlugin(),
     customFormLocalPlugin(),
+    reportLocalPlugin(),
     // devTools
     VITE_DEVTOOLS && NextDevTools({ launchEditor: "code" }),
     // esLint 报错信息显示在浏览器界面上

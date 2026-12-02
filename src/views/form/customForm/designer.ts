@@ -1,8 +1,11 @@
 import FcDesigner, { type DragRule } from "@form-create/antd-designer";
+import Antd from "ant-design-vue";
+import { getCurrentInstance, type App } from "vue";
 import BusinessCurve from "./BusinessCurve.vue";
 import BusinessTable from "./BusinessTable.vue";
 import TableGridSettings from "./TableGridSettings.vue";
 import { createBusinessId, createDefaultGrid, DEFAULT_ROW_HEIGHT } from "./model";
+import { reindexTableValue } from "./tableValue";
 
 export const businessMenu = { name: "business", title: "业务组件", before: true };
 
@@ -14,7 +17,18 @@ FcDesigner.component(tableType, BusinessTable);
 FcDesigner.component(curveType, BusinessCurve);
 FcDesigner.designerForm.component(tableSettingsType, TableGridSettings);
 
-export const businessRules: DragRule[] = [
+const installedApps = new WeakSet<App>();
+
+export function useBusinessFormRenderer() {
+  const app = getCurrentInstance()?.appContext.app;
+  if (app && !installedApps.has(app)) {
+    app.use(Antd);
+    installedApps.add(app);
+  }
+  return FcDesigner.formCreate;
+}
+
+export const createBusinessRules = (): DragRule[] => [
   {
     name: tableType,
     label: "二维表格",
@@ -22,13 +36,16 @@ export const businessRules: DragRule[] = [
     icon: "icon-table",
     input: true,
     languageKey: [],
-    rule: () => ({
-      type: tableType,
-      field: createBusinessId(),
-      title: "",
-      value: {},
-      props: { tableName: "二维表格", headerName: "项目", rowHeight: DEFAULT_ROW_HEIGHT, grid: createDefaultGrid() }
-    }),
+    rule: () => {
+      const grid = createDefaultGrid();
+      return {
+        type: tableType,
+        field: createBusinessId(),
+        title: "",
+        value: reindexTableValue(undefined, grid, grid),
+        props: { tableName: "二维表格", headerName: "项目", rowHeight: DEFAULT_ROW_HEIGHT, grid }
+      };
+    },
     props: () => [
       { type: "input", field: "tableName", title: "表格名称" },
       { type: "input", field: "headerName", title: "表头名称" },

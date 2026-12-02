@@ -22,9 +22,9 @@
               <input
                 type="text"
                 :aria-label="`${row.name || `行 ${rowIndex + 1}`} · ${column.name || `列 ${columnIndex + 1}`}`"
-                :value="modelValue?.[row.id]?.[column.id] ?? ''"
+                :value="modelValue?.[rowKey(rowIndex)]?.[columnKey(columnIndex)] ?? ''"
                 :disabled="disabled"
-                @input="updateCell(row.id, column.id, ($event.target as HTMLInputElement).value)"
+                @input="updateCell(rowIndex, columnIndex, ($event.target as HTMLInputElement).value)"
               />
             </td>
           </tr>
@@ -38,8 +38,7 @@
 import { useResizeObserver } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { createDefaultGrid, DEFAULT_ROW_HEIGHT, getColumnWidth, type TableGrid } from "./model";
-
-type TableValue = Record<string, Record<string, string>>;
+import { columnKey, rowKey, type TableValue } from "./tableValue";
 
 const props = withDefaults(
   defineProps<{
@@ -69,7 +68,9 @@ const columnWidths = computed(() => {
 });
 const tableWidth = computed(() => columnWidths.value.reduce((total, width) => total + width, rowHeaderWidth));
 
-function updateCell(row: string, column: string, value: string) {
+function updateCell(rowIndex: number, columnIndex: number, value: string) {
+  const row = rowKey(rowIndex);
+  const column = columnKey(columnIndex);
   emit("update:modelValue", { ...props.modelValue, [row]: { ...props.modelValue?.[row], [column]: value } });
 }
 </script>

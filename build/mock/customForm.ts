@@ -1,18 +1,16 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import type { IncomingMessage, ServerResponse } from "node:http";
 import { basename, dirname, resolve } from "node:path";
 import type { Plugin } from "vite";
-import { CURVE_FREQUENCIES, type CurveQuery, type CurveResult, type FormDefinition } from "../../src/views/form/customForm/model";
-
-class RequestError extends Error {
-  constructor(
-    public status: number,
-    message: string
-  ) {
-    super(message);
-  }
-}
+import {
+  CURVE_FREQUENCIES,
+  type CurveQuery,
+  type CurveResult,
+  type FormDefinition,
+  type FormEntry,
+  type SavedFormEntry
+} from "../../src/views/form/customForm/model";
+import { readJson, RequestError, sendJson } from "./localRequest";
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
@@ -24,48 +22,60 @@ function validateDefinition(value: unknown): FormDefinition {
   return { rules: value.rules, options: value.options };
 }
 
-async function readJson(req: IncomingMessage): Promise<unknown> {
-  if (req.headers["content-type"]?.split(";")[0].trim() !== "application/json") {
-    throw new RequestError(415, "请提交 JSON 数据");
+function validateEntry(value: unknown): FormEntry {
+  if (
+    !isObject(value) ||
+    typeof value.revision !== "string" ||
+    !/^[a-f0-9]{64}$/.test(value.revision) ||
+    !isObject(value.values)
+  ) {
+    throw new RequestError(400, "填写数据格式不正确");
   }
-  const origin = req.headers.origin;
-  if (origin && origin !== `http://${req.headers.host}` && origin !== `https://${req.headers.host}`) {
-    throw new RequestError(403, "请从项目页面提交请求");
-  }
-
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
-    const buffer = Buffer.from(chunk);
-    size += buffer.length;
-    if (size > 2 * 1024 * 1024) {
-      req.resume();
-      throw new RequestError(413, "请求数据超过 2 MB");
-    }
-    chunks.push(buffer);
-  }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch {
-    throw new RequestError(400, "请求 JSON 格式不正确");
-  }
+  const { revision, values, curveQueries } = value;
+  if (curveQueries === undefined) return { revision, values };
+  if (!isObject(curveQueries)) throw new RequestError(400, "曲线查询记录格式不正确");
+  return {
+    revision,
+    values,
+    curveQueries: Object.fromEntries(Object.entries(curveQueries).map(([id, query]) => [id, resolveCurveQuery(query)]))
+  };
 }
 
-async function readDefinition(path: string) {
+function validateSavedEntry(value: unknown): SavedFormEntry {
+  if (!isObject(value) || typeof value.savedAt !== "string" || !Number.isFinite(Date.parse(value.savedAt))) {
+    throw new Error("填写记录缺少有效的保存时间");
+  }
+  return { ...validateEntry(value), savedAt: value.savedAt };
+}
+
+function getRevision(definition: FormDefinition) {
+  const json = JSON.stringify(definition, (_key, value) =>
+    isObject(value)
+      ? Object.fromEntries(
+          Object.keys(value)
+            .sort()
+            .map(key => [key, value[key]])
+        )
+      : value
+  );
+  return createHash("sha256").update(json).digest("hex");
+}
+
+async function readLocalFile<T>(path: string, validate: (value: unknown) => T) {
   try {
-    return validateDefinition(JSON.parse(await readFile(path, "utf8")));
+    return validate(JSON.parse(await readFile(path, "utf8")));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw new Error("无法读取本地表单配置");
+    throw new Error("无法读取本地表单文件");
   }
 }
 
-async function writeDefinition(path: string, definition: FormDefinition) {
+async function writeLocalFile(path: string, data: FormDefinition | SavedFormEntry) {
   const directory = dirname(path);
   const temporaryPath = resolve(directory, `${basename(path)}.${randomUUID()}.local`);
   await mkdir(directory, { recursive: true });
   try {
-    await writeFile(temporaryPath, `${JSON.stringify(definition, null, 2)}\n`, { flag: "wx" });
+    await writeFile(temporaryPath, `${JSON.stringify(data, null, 2)}\n`, { flag: "wx" });
     await rename(temporaryPath, path);
   } finally {
     await rm(temporaryPath, { force: true });
@@ -115,41 +125,73 @@ function querySampleCurves(value: unknown): CurveResult {
   return { timestamps, series };
 }
 
-function sendJson(res: ServerResponse, body: unknown, status = 200) {
-  res.statusCode = status;
-  res.setHeader("Content-Type", "application/json;charset=utf-8");
-  res.setHeader("Cache-Control", "no-store");
-  res.end(JSON.stringify(body));
-}
-
 export function customFormLocalPlugin(): Plugin {
   return {
     name: "vite-plugin-custom-form-local",
     apply: "serve",
     configureServer(server) {
       const definitionPath = resolve(server.config.root, "local-data/custom-form.json");
+      const entryPath = resolve(server.config.root, "local-data/custom-form-data.json");
       const endpoint = `${server.config.base}mock/customForm`;
+      let pendingWrite = Promise.resolve();
+
+      // 配置与填写数据共用写入顺序，避免切换配置时保存到错误的版本。
+      function queueWrite<T>(task: () => Promise<T>) {
+        const write = pendingWrite.then(task);
+        pendingWrite = write.then(
+          () => undefined,
+          () => undefined
+        );
+        return write;
+      }
+
       server.middlewares.use(async (req, res, next) => {
         const path = req.url?.split("?")[0];
         const definition = path === `${endpoint}/definition`;
+        const filling = path === `${endpoint}/entry`;
         const curve = path === `${endpoint}/curve`;
-        if (!definition && !curve) return next();
+        if (!definition && !filling && !curve) return next();
 
         try {
           if (definition && req.method === "GET") {
-            return sendJson(res, { definition: await readDefinition(definitionPath) });
+            return sendJson(res, { definition: await readLocalFile(definitionPath, validateDefinition) });
+          }
+          if (filling && req.method === "GET") {
+            const savedDefinition = await readLocalFile(definitionPath, validateDefinition);
+            if (!savedDefinition?.rules.length) return sendJson(res, { form: null });
+            const revision = getRevision(savedDefinition);
+            const entry = await readLocalFile(entryPath, validateSavedEntry);
+            return sendJson(res, {
+              form: { definition: savedDefinition, revision, entry: entry?.revision === revision ? entry : null }
+            });
           }
           if (req.method !== "POST") {
-            res.setHeader("Allow", definition ? "GET, POST" : "POST");
+            res.setHeader("Allow", curve ? "POST" : "GET, POST");
             throw new RequestError(405, "请求方式不受支持");
           }
           const body = await readJson(req);
           if (curve) return sendJson(res, querySampleCurves(body));
-          await writeDefinition(definitionPath, validateDefinition(body));
-          sendJson(res, { saved: true });
+          if (definition) {
+            const configuration = validateDefinition(body);
+            await queueWrite(() => writeLocalFile(definitionPath, configuration));
+            return sendJson(res, { saved: true });
+          }
+
+          const entry = validateEntry(body);
+          const savedAt = await queueWrite(async () => {
+            const configuration = await readLocalFile(definitionPath, validateDefinition);
+            if (!configuration?.rules.length || getRevision(configuration) !== entry.revision) {
+              throw new RequestError(409, "表单配置已变更，请刷新填写页后重新填写");
+            }
+            const savedAt = new Date().toISOString();
+            await writeLocalFile(entryPath, { ...entry, savedAt });
+            return savedAt;
+          });
+          sendJson(res, { savedAt });
         } catch (error) {
           if (error instanceof RequestError) return sendJson(res, { message: error.message }, error.status);
-          const message = req.method === "GET" ? "无法读取本地表单配置" : "无法写入本地表单配置";
+          const action = req.method === "GET" ? "读取" : "写入";
+          const message = curve ? "无法查询曲线数据" : `无法${action}本地${definition ? "表单配置" : "填写数据"}`;
           sendJson(res, { message }, 500);
         }
       });

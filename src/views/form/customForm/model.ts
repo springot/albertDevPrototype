@@ -28,12 +28,30 @@ export interface FormDefinition {
   options: Record<string, unknown>;
 }
 
+export interface FormEntry {
+  revision: string;
+  values: Record<string, unknown>;
+  curveQueries?: CurveQueries;
+}
+
+export interface SavedFormEntry extends FormEntry {
+  savedAt: string;
+}
+
+export interface FillableForm {
+  definition: FormDefinition;
+  revision: string;
+  entry: SavedFormEntry | null;
+}
+
 export interface CurveQuery {
   name: string;
   start: number;
   end: number;
   frequency: number;
 }
+
+export type CurveQueries = Record<string, CurveQuery>;
 
 export interface CurveResult {
   timestamps: number[];
