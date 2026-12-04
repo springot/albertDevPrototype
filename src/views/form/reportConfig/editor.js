@@ -41,6 +41,7 @@ export function createReportNode(kind, form) {
     divider: { id, kind: "divider" },
     form: { id, kind: "form", title: form?.title ?? "自定义表单", html: form?.html ?? "" }
   };
+  // 页面是可编辑容器，其他报告组件以独立节点呈现，只需要一个空文本子节点。
   return { type: nodeType, block: blocks[kind], children: kind === "page" ? [emptyParagraph()] : [{ text: "" }] };
 }
 
@@ -52,11 +53,12 @@ export function restoreReportPages(content) {
       result.push(node);
       body = undefined;
     } else if (isReportPage(node)) {
-      // Earlier drafts stored blank pages as void nodes with a text child.
+      // 旧草稿的空白页只有文本子节点，恢复时补成可编辑段落。
       const children = node.children.filter(SlateElement.isElement);
       result.push({ ...node, children: children.length ? children : [emptyParagraph()] });
       body = undefined;
     } else if (node !== content.at(-1) || !isEmptyParagraph(node)) {
+      // 把旧草稿中连续的顶层正文节点收进一页，保留原有顺序。
       if (!body) {
         body = createReportNode("page");
         body.children = [];
@@ -71,6 +73,7 @@ export function restoreReportPages(content) {
 export function getReportBody(editor) {
   if (!editor || (editor.isEmpty() && !editor.children.some(isReportNode))) return "";
   const body = editor.getHtml();
+  // 编辑器末尾的占位段落只用于输入，导出时去掉，避免额外分页。
   return isEmptyParagraph(editor.children.at(-1)) ? withoutTrailingEmptyParagraph(body) : body;
 }
 
@@ -81,20 +84,24 @@ export async function renderRecordBody(report, captureForm) {
   );
   if (!forms.length) throw new Error("请先在报告配置中加入自定义表单组件并保存");
 
+  // 沿用模板的页面和排版，只在本次预览中用所选记录生成的快照替换表单块。
   const { html } = await captureForm();
   for (const node of forms) node.block = { ...node.block, html };
   return getReportBody(createEditor({ content }));
 }
 
+// 首次加载时注册报告节点。Vite 热更新时使用已保存的标记避免重复注册。
 if (!import.meta.hot?.data.reportBlockRegistered) {
   Boot.registerModule({
     editorPlugin(editor) {
       const { isVoid, normalizeNode } = editor;
       editor.isVoid = element => (isReportNode(element) && !isReportPage(element)) || isVoid(element);
+      // 分页整理只应用到启用了 reportPages 的报告编辑器。
       if (!editor.getConfig().EXTEND_CONF?.reportPages) return editor;
       editor.normalizeNode = entry => {
         const [node, path] = entry;
         if (isReportPage(node)) {
+          // 空页或以只读组件结尾的页需要可输入的段落。
           const last = node.children.at(-1);
           if (!last || isReportNode(last) || SlateText.isText(last)) {
             SlateTransforms.insertNodes(editor, emptyParagraph(), { at: [...path, node.children.length] });
@@ -105,6 +112,7 @@ if (!import.meta.hot?.data.reportBlockRegistered) {
           }
         }
         if (path.length === 0) {
+          // 键入正文时也自动包进页面，并清理页面外的空段落。
           const hasPage = editor.children.some(isReportPage);
           const index = editor.children.findIndex(
             child => !isReportNode(child) || (child.block.kind !== "page" && child.block.kind !== "cover")
@@ -145,6 +153,7 @@ if (!import.meta.hot?.data.reportBlockRegistered) {
         }
       }
     ],
+    // 序列化给预览和 PDF 使用的 HTML，编辑器的高亮等交互状态不写入输出。
     elemsToHtml: [
       {
         type: nodeType,

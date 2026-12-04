@@ -1,5 +1,6 @@
 import { escapeHtml } from "./model.js";
 
+// 保留报告可复用的文本和表格结构，交互控件的值由下面的分支转成静态内容。
 const structuralTags = new Set([
   "div",
   "span",
@@ -47,6 +48,7 @@ export function snapshotForm(root, curves) {
       return "";
     if (node.matches(".ant-form-item-extra, .ant-form-item-explain, [aria-hidden='true']")) return "";
 
+    // 用已经生成的 PNG 替换整块曲线组件，查询控件不会进入报告。
     if (node.hasAttribute("data-report-uplot")) {
       const image = curves.get(node);
       return image
@@ -82,6 +84,7 @@ export function snapshotForm(root, curves) {
     }
     const children = Array.from(node.childNodes, render).join("");
     const tag = node.tagName.toLowerCase();
+    // 移除未列入名单的外层标签，仍保留已转换的子内容。
     if (!structuralTags.has(tag)) return children;
     if (tag === "br" || tag === "hr") return `<${tag}>`;
     const className = node.matches(".ant-form-item") ? ' class="report-form-row"' : "";

@@ -14,6 +14,7 @@ export const REPORT_ELEMENT_NAMES = {
   background: "报告背景"
 };
 
+// 编辑、清空和后端校验使用同一套报告元素默认值。
 export const createReportElements = () => ({
   header: { enabled: false, text: "", size: 12, align: "left" },
   footer: { enabled: false, text: "", size: 12, align: "center" },

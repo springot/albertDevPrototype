@@ -82,6 +82,7 @@ async function openPreview(summary) {
   previewOpen.value = true;
   previewing.value = true;
   try {
+    // 报告模板提供排版，所选记录提供当时的表单定义、填写值和曲线查询条件。
     const [report, record] = await Promise.all([loadReport(), loadFormRecord(summary.id)]);
     if (!previewOpen.value) return;
     if (!report) throw new Error("请先完成报告配置并保存");
@@ -93,6 +94,7 @@ async function openPreview(summary) {
       })
     );
     if (!previewOpen.value) return;
+    // 弹窗和导出按钮使用同一个 PDF 地址，用户下载的就是这次预览的内容。
     const pdf = await previewReport({ body, elements: report.elements });
     if (previewOpen.value) previewUrl.value = URL.createObjectURL(pdf);
   } catch (error) {

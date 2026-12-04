@@ -29,6 +29,7 @@ export interface FormDefinition {
 }
 
 export interface FormEntry {
+  // 定位填写时的表单定义版本，服务端据此检查配置是否在填写期间变更。
   revision: string;
   values: Record<string, unknown>;
   curveQueries?: CurveQueries;
@@ -67,6 +68,7 @@ export interface CurveQuery {
   frequency: number;
 }
 
+// 键是业务曲线组件的 ID，值是生成报表时需要重放的查询条件。
 export type CurveQueries = Record<string, CurveQuery>;
 
 export interface CurveResult {

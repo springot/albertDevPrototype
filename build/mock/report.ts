@@ -25,6 +25,7 @@ const text = (value: unknown) => (typeof value === "string" ? value : "");
 const number = (value: unknown, min: number, max: number, fallback: number) =>
   reportNumber(typeof value === "number" ? value : NaN, min, max, fallback);
 
+// 统一清理预览正文和表单快照，只保留允许的结构、样式和内嵌图片。
 function cleanHtml(html: string) {
   const measure = /^(?:0|\d+(?:\.\d+)?(?:px|pt|em|rem|%))$/;
   const color = /^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?)\([0-9.,%\s]+\)|[a-z]{3,24})$/i;
@@ -90,6 +91,7 @@ function cleanElements(value: unknown) {
   };
 }
 
+// 递归校验 Slate 节点，保留后续恢复编辑所需的报告块属性和页内层级。
 function cleanContent(content: unknown[], depth = 0): unknown[] {
   if (depth > 50) throw new RequestError(400, "报告内容嵌套过深");
   return content.map(node => {
@@ -152,6 +154,7 @@ async function findBrowser() {
 
 async function createPdf(body: string, elements: ReportElements) {
   const browser = await findBrowser();
+  // 每次预览使用独立的打印文件和浏览器配置目录，生成完成后统一清理。
   const directory = await mkdtemp(join(tmpdir(), "geeker-report-"));
   const html = join(directory, "report.html");
   const pdf = join(directory, "report.pdf");
@@ -201,6 +204,7 @@ async function saveDraft(directory: string, draft: SavedReport) {
   await mkdir(directory, { recursive: true });
   const tempDraft = join(directory, `${randomUUID()}.local`);
   try {
+    // 写完模板 JSON 后再替换草稿，读取方只会看到完整文件。
     await writeFile(tempDraft, `${JSON.stringify(draft, null, 2)}\n`, { flag: "wx" });
     await rename(tempDraft, join(directory, "report.json"));
   } finally {
@@ -236,12 +240,14 @@ export function reportLocalPlugin(): Plugin {
           if (!isRecord(value) || !isRecord(value.elements)) throw new RequestError(400, "报告配置格式不正确");
           const elements = cleanElements(value.elements);
           if (resource === "preview") {
+            // 预览接收渲染好的 HTML，生成 PDF 后直接返回给页面。
             if (typeof value.body !== "string") throw new RequestError(400, "报告内容格式不正确");
             const body = cleanHtml(value.body.trim());
             if (!body) throw new RequestError(400, "请先添加报告内容");
             return sendPdf(res, await createPdf(body, elements));
           }
 
+          // 保存的是可回显的节点和报告元素配置，供编辑页加载及按记录预览。
           const { content } = value;
           if (!Array.isArray(content)) throw new RequestError(400, "报告配置格式不正确");
           if (!content.length) throw new RequestError(400, "请先添加报告内容");

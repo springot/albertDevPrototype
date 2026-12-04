@@ -58,6 +58,7 @@ type DesignerState = {
 const props = defineProps<{ modelValue?: TableGrid }>();
 const emit = defineEmits<{ "update:modelValue": [value: TableGrid] }>();
 
+// 属性面板通过注入访问当前设计器，修改表格结构时同步处理设计值和预览值。
 const designer = inject<{ setupState: DesignerState } | null>("designer", null);
 const defaultGrid = createDefaultGrid();
 const columnSelectId = useId();
@@ -118,6 +119,7 @@ function beforeStructureChange(previous: TableGrid, next: TableGrid) {
 }
 
 function replaceGrid(next: TableGrid) {
+  // 在替换网格前用旧行列位置匹配原值，避免删除中间行列时把数据移错。
   beforeStructureChange(grid.value, next);
   emit("update:modelValue", next);
 }

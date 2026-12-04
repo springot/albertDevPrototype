@@ -61,6 +61,7 @@ useResizeObserver(scrollArea, ([entry]) => {
   availableWidth.value = entry.contentRect.width;
 });
 
+// 按配置的比例换算列宽，容器太窄时保留输入框的最小可用宽度。
 const columnWidths = computed(() => {
   const denominators = props.grid.columns.map(column => getColumnWidth(column, props.grid.columns.length));
   const dataWidth = Math.max(availableWidth.value - rowHeaderWidth, Math.max(...denominators) * minColumnWidth);
@@ -69,6 +70,7 @@ const columnWidths = computed(() => {
 const tableWidth = computed(() => columnWidths.value.reduce((total, width) => total + width, rowHeaderWidth));
 
 function updateCell(rowIndex: number, columnIndex: number, value: string) {
+  // 单元格使用 row1/column1 这样的顺序键，更新后把整张表的值交回 FormCreate。
   const row = rowKey(rowIndex);
   const column = columnKey(columnIndex);
   emit("update:modelValue", { ...props.modelValue, [row]: { ...props.modelValue?.[row], [column]: value } });

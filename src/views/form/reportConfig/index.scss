@@ -175,6 +175,7 @@
   margin: 0;
 }
 
+// 编辑器按 A4 纸张比例展示页面，PDF 的实际分页在 document.js 中定义。
 .report-editor-content .report-page {
   display: flow-root;
   box-sizing: border-box;

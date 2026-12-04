@@ -20,12 +20,14 @@ async function request<T>(resource: string, method: "GET" | "POST", body?: unkno
   return result as T;
 }
 
+// 配置页和报告模板读取当前表单定义，填写值通过记录接口获取。
 export const loadForm = async () => (await request<{ definition: FormDefinition | null }>("definition", "GET")).definition;
 
 export const saveForm = (definition: FormDefinition) => request<{ saved: true }>("definition", "POST", definition);
 
 export const queryCurve = (query: CurveQuery) => request<CurveResult>("curve", "POST", query);
 
+// 新增记录只初始化表单定义和版本号，保留规则里的默认值。
 export const loadRecordForm = async () => (await request<{ form: FillableForm | null }>("entry?blank=1", "GET")).form;
 
 export const loadFormRecords = async () => (await request<{ records: FormRecordSummary[] }>("records", "GET")).records;

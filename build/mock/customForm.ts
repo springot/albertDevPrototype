@@ -72,6 +72,7 @@ function validateRecord(value: unknown): SavedFormRecord {
 const summarizeRecord = ({ id, name, code, savedAt }: SavedFormRecord) => ({ id, name, code, savedAt });
 
 function getRevision(definition: FormDefinition) {
+  // 对象键排序后再计算版本号，避免仅因字段顺序变化而判断表单配置已变更。
   const json = JSON.stringify(definition, (_key, value) =>
     isObject(value)
       ? Object.fromEntries(
@@ -94,6 +95,7 @@ async function readLocalFile<T>(path: string, validate: (value: unknown) => T) {
 }
 
 async function writeLocalFile(path: string, data: FormDefinition | SavedFormEntry | SavedFormRecord) {
+  // 先写入同目录临时文件，写完后再替换正式文件，避免读取到未写完的 JSON。
   const directory = dirname(path);
   const temporaryPath = resolve(directory, `${basename(path)}.${randomUUID()}.local`);
   await mkdir(directory, { recursive: true });
@@ -106,6 +108,7 @@ async function writeLocalFile(path: string, data: FormDefinition | SavedFormEntr
 }
 
 async function listRecords(directory: string) {
+  // 列表只返回名称、编码等摘要，表单定义和填写值在预览时按 ID 读取。
   const files = await readdir(directory).catch(error => {
     if (error.code === "ENOENT") return [];
     throw error;
@@ -145,6 +148,7 @@ function resolveCurveQuery(value: unknown): CurveQuery {
 }
 
 function querySampleCurves(value: unknown): CurveResult {
+  // 本地演示接口按查询区间和采样间隔生成曲线点，供填写和报告预览复用。
   const { name, start, end, frequency } = resolveCurveQuery(value);
   const curves = sampleCurves.filter(curve => curve.name.toLowerCase().includes(name));
   if (!curves.length) return { timestamps: [], series: [] };
@@ -233,6 +237,7 @@ export function customFormLocalPlugin(): Plugin {
               if (!configuration?.rules.length || getRevision(configuration) !== entry.revision) {
                 throw new RequestError(409, "表单配置已变更，请重新打开新增表单记录");
               }
+              // 记录保留填写时的表单定义，之后修改设计配置也能按旧结构预览。
               const record = { ...entry, id: randomUUID(), savedAt: new Date().toISOString(), definition: configuration };
               await writeLocalFile(resolve(recordsDirectory, `${record.id}.json`), record);
               return summarizeRecord(record);

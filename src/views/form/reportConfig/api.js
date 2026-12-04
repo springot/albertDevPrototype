@@ -17,6 +17,7 @@ export async function loadReport() {
   return result.report;
 }
 
+// 后端返回 PDF 二进制数据，页面拿到 Blob 后可同时用于预览和下载。
 export async function previewReport(report) {
   return (await request("preview", report)).blob();
 }

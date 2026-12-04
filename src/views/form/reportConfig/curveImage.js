@@ -13,6 +13,7 @@ async function renderCurveImage(result, query, isSample) {
   const names = result.series.map(series => series.name);
   let chart;
   try {
+    // 创建离屏 uPlot，等 ready 回调拿到它绘制完成的 Canvas。
     const source = await new Promise(resolve => {
       chart = new uPlot(
         {
@@ -29,6 +30,7 @@ async function renderCurveImage(result, query, isSample) {
         document.createElement("div")
       );
     });
+    // 按原图像素比例留出标题和图例空间，合成独立的 PNG。
     const scale = source.width / width;
     const image = document.createElement("canvas");
     image.width = source.width;
@@ -69,6 +71,7 @@ export async function captureReportCurves(root, queries = {}, showSample = true)
   const nodes = Array.from(root.querySelectorAll("[data-report-uplot]"));
   const images = await Promise.all(
     nodes.map(async node => {
+      // 每张曲线用组件 ID 匹配记录里的查询条件，示例数据只在允许回退时使用。
       const saved = queries[node.dataset.reportUplot ?? ""];
       if (!saved && !showSample) return [node, null];
       const query = saved ?? sample;

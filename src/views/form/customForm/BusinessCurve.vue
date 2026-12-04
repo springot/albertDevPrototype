@@ -45,6 +45,7 @@ import { curveQueriesKey, getCurveChartData, getCurveChartOptions } from "./curv
 import { CURVE_FREQUENCIES, CURVE_TIME_FORMAT, type CurveQuery, type CurveResult } from "./model";
 
 const props = defineProps<{ formCreateInject?: { rule?: { _fc_id?: string; name?: string; field?: string } } }>();
+// 表单快照用同一个组件 ID 查找查询条件，多张曲线之间可以独立保存。
 const curveId = computed(() => {
   const rule = props.formCreateInject?.rule;
   return rule?._fc_id || rule?.name || rule?.field || "";
@@ -85,6 +86,7 @@ async function loadCurve(query: CurveQuery) {
   try {
     result.value = await queryCurve(query);
     if (!result.value.series.length) status.value = "未查询到匹配的曲线";
+    // 记录最近一次查到数据的条件，保存记录时由外层抽屉统一提交。
     else if (savedQueries && curveId.value) savedQueries.value = { ...savedQueries.value, [curveId.value]: query };
   } catch (error) {
     isError.value = true;

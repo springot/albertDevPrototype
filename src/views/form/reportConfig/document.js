@@ -1,5 +1,6 @@
 import { escapeHtml, reportColor, reportNumber } from "./model.js";
 
+// 编辑器展示和 HTML 导出共用报告块结构，编辑模式可补充占位和样式优先级。
 export function renderReportBlock(block, editing = false, content = "") {
   switch (block.kind) {
     case "cover": {
@@ -30,6 +31,7 @@ export function renderReportBlock(block, editing = false, content = "") {
   }
 }
 
+// 将正文片段和报告元素组装成后端浏览器打印所需的 A4 文档。
 export function renderReportDocument(body, elements) {
   const { header, footer, watermark, background } = elements;
   const paper = background.enabled ? reportColor(background.color, "#ffffff") : "#ffffff";
@@ -37,6 +39,7 @@ export function renderReportDocument(body, elements) {
   const bottom = footer.enabled ? 24 : 17;
   const marginText = (position, element) => {
     if (!element.enabled) return "";
+    // 把页眉页脚文字编码为 CSS 字符转义，确保引号等字符能正常打印。
     const escaped = Array.from(element.text, char => `\\${char.codePointAt(0).toString(16)} `).join("");
     const size = reportNumber(element.size, 8, 48, 12);
     return `@${position}-${element.align} { content: "${escaped}"; color: #526174;

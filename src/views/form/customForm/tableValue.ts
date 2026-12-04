@@ -6,6 +6,7 @@ type TableValueUpdater = (value: TableValue | undefined) => TableValue;
 export const rowKey = (index: number) => `row${index + 1}`;
 export const columnKey = (index: number) => `column${index + 1}`;
 
+// 用稳定的行列 ID 找回原有单元格值，再按新顺序生成 rowN 和 columnN 键。
 export function reindexTableValue(value: TableValue | undefined, previous: TableGrid, next: TableGrid): TableValue {
   const oldRows = new Map(previous.rows.map((row, index) => [row.id, rowKey(index)]));
   const oldColumns = new Map(previous.columns.map((column, index) => [column.id, columnKey(index)]));
@@ -29,6 +30,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return prototype === Object.prototype || prototype === null;
 }
 
+// 表格字段可能位于分组或子表单中，递归更新对应字段的表格值。
 export function updateFormTableValue(data: unknown, field: string, update: TableValueUpdater): unknown {
   if (Array.isArray(data)) return data.map(item => updateFormTableValue(item, field, update));
   if (!isRecord(data)) return data;

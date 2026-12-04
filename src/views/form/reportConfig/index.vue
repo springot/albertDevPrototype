@@ -247,6 +247,7 @@ const palette = [
   { kind: "form", icon: FormOutlined }
 ];
 const elementKinds = Object.keys(REPORT_ELEMENT_NAMES);
+// 用独立的数据类型识别组件栏的拖拽，富文本中原有的文本拖拽仍由编辑器处理。
 const dragType = "application/x-geeker-report-block";
 const editorConfig = { placeholder: "拖入报告组件或直接输入内容", scroll: false, EXTEND_CONF: { reportPages: true } };
 const toolbarConfig = {
@@ -354,6 +355,7 @@ function highlightBlock() {
 }
 
 function refreshSelectedBlock() {
+  // Slate 更新节点后，用最新的节点数据回填右侧面板，并在下一帧更新选中边框。
   const id = selectedBlock.value?.id;
   if (id) {
     selectedBlock.value = findReportBlock(id)?.[0].block;
@@ -366,6 +368,7 @@ function patchBlock(patch) {
   const block = selectedBlock.value;
   const entry = findReportBlock(block?.id);
   if (!current || !block || !entry) return;
+  // 属性编辑写回 Slate 节点，保存和预览读取的就是这里更新后的值。
   const next = { ...block, ...patch };
   SlateTransforms.setNodes(current, { block: next }, { at: entry[1], voids: true });
   selectedBlock.value = next;
@@ -406,6 +409,7 @@ function dropBlock(event) {
     void addBlock(kind, { index: insertionIndex(current, current.children, event.clientY) });
     return;
   }
+  // 正文组件先找松手位置所在的页，再计算它在页内的插入位置。
   const pages = current.children.filter(isReportPage);
   const page = pages.find(node => event.clientY <= current.toDOMNode(node).getBoundingClientRect().bottom) ?? pages.at(-1);
   const position = page && { pageId: page.block.id, index: insertionIndex(current, page.children, event.clientY) };
@@ -421,12 +425,14 @@ function insertionIndex(current, children, y) {
 }
 
 async function importForm() {
+  // 模板设计使用表单配置及默认值，记录的数据在按记录预览时才填入。
   const definition = await loadForm();
   if (!definition?.rules.length) throw new Error("请先在自定义表单配置页保存表单");
   return formSnapshot.value.capture(definition);
 }
 
 function contentEnd(children) {
+  // 在末尾的空段落之前插入，给用户留一个可继续输入的光标位置。
   return children.length - (isEmptyParagraph(children.at(-1)) ? 1 : 0);
 }
 
@@ -443,6 +449,7 @@ async function addBlock(kind, position) {
     const node = createReportNode(kind, form);
     const end = contentEnd(current.children);
     if (kind === "cover") {
+      // 封面固定在最前面，新增正文页排在已有封面之后。
       SlateTransforms.insertNodes(current, node, { at: [0] });
     } else if (kind === "page") {
       const firstBody = current.children.findIndex(item => !isReportNode(item) || item.block.kind !== "cover");
@@ -459,6 +466,7 @@ async function addBlock(kind, position) {
         SlateTransforms.insertNodes(current, node, { at: [current.children.indexOf(page), index] });
         activePageId.value = page.block.id;
       } else {
+        // 第一次放入正文组件时自动创建页面，并把组件插到该页内。
         const newPage = createReportNode("page");
         newPage.children.unshift(node);
         SlateTransforms.insertNodes(current, newPage, { at: [end] });
@@ -486,6 +494,7 @@ async function save() {
   if (current.isEmpty() && !current.children.some(isReportNode)) return message.warning("请先添加报告内容");
   saving.value = true;
   try {
+    // 保存可编辑的节点和报告元素配置，打开草稿时可直接回填。
     await saveReport({ content: current.children, elements });
     message.success("报告配置已保存");
   } catch (error) {
@@ -496,6 +505,7 @@ async function save() {
 }
 
 async function preview() {
+  // 直接预览编辑器当前内容，包含还未保存的更改。
   const body = getReportBody(editor.value);
   if (previewing.value) return;
   if (!body) return message.warning("请先添加报告内容");
@@ -533,6 +543,7 @@ onMounted(async () => {
   try {
     const report = await loadReport();
     if (report) {
+      // 编辑器等草稿加载完成后再挂载，确保首次渲染就能读到初始节点。
       Object.assign(elements, report.elements);
       initialContent.value = restoreReportPages(report.content);
     }

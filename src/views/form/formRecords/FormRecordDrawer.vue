@@ -51,10 +51,12 @@ const code = ref("");
 const error = ref("");
 const loading = ref(false);
 const saving = ref(false);
+// 抽屉中的曲线组件把查到数据时的查询条件写到这里，保存时随字段值提交。
 provide(curveQueriesKey, curveQueries);
 
 watch(open, async (visible, _previous, onCleanup) => {
   if (!visible) return;
+  // 关闭或再次打开抽屉后，忽略上一次加载返回的表单配置。
   let current = true;
   onCleanup(() => (current = false));
   api.value = undefined;
@@ -88,6 +90,7 @@ async function save() {
   try {
     const valid = await formApi.validate().catch(() => false);
     if (!valid) return ElMessage.warning("请检查表单中的填写项");
+    // 提交填写时的表单版本，服务端会把对应的表单定义和字段值一起保存。
     const record = await createFormRecord({
       revision: form.value.revision,
       values: formApi.formData(),
