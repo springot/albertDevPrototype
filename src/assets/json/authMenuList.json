@@ -493,6 +493,20 @@
           }
         },
         {
+          "path": "/form/formRecords",
+          "name": "formRecords",
+          "component": "/form/formRecords/index",
+          "meta": {
+            "icon": "List",
+            "title": "表单记录列表",
+            "isLink": "",
+            "isHide": false,
+            "isFull": false,
+            "isAffix": false,
+            "isKeepAlive": false
+          }
+        },
+        {
           "path": "/form/customForm",
           "name": "customForm",
           "component": "/form/customForm/index",
@@ -504,20 +518,6 @@
             "isFull": false,
             "isAffix": false,
             "isKeepAlive": true
-          }
-        },
-        {
-          "path": "/form/customFormFill",
-          "name": "customFormFill",
-          "component": "/form/customFormFill/index",
-          "meta": {
-            "icon": "Document",
-            "title": "自定义表单填写页",
-            "isLink": "",
-            "isHide": false,
-            "isFull": false,
-            "isAffix": false,
-            "isKeepAlive": false
           }
         },
         {

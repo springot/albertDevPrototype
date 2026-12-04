@@ -44,6 +44,22 @@ export interface FillableForm {
   entry: SavedFormEntry | null;
 }
 
+export interface FormRecordInput extends FormEntry {
+  name: string;
+  code: string;
+}
+
+export interface FormRecordSummary {
+  id: string;
+  name: string;
+  code: string;
+  savedAt: string;
+}
+
+export interface SavedFormRecord extends FormRecordSummary, SavedFormEntry {
+  definition: FormDefinition;
+}
+
 export interface CurveQuery {
   name: string;
   start: number;

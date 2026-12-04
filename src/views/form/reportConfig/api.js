@@ -21,8 +21,7 @@ export async function previewReport(report) {
   return (await request("preview", report)).blob();
 }
 
-export async function saveReport(report) {
-  return (await request("save", report)).json();
+export async function saveReport({ content, elements }) {
+  console.log("saveReport", content, elements);
+  await request("save", { content, elements });
 }
-
-export const reportFileUrl = fileName => `${endpoint}/file?name=${encodeURIComponent(fileName)}`;

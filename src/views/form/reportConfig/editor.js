@@ -1,4 +1,4 @@
-import { Boot, SlateElement, SlateText, SlateTransforms } from "@wangeditor/editor";
+import { Boot, createEditor, SlateElement, SlateNode, SlateText, SlateTransforms } from "@wangeditor/editor";
 import { h } from "snabbdom";
 import { renderReportBlock } from "./document.js";
 import { REPORT_BLOCK_NAMES } from "./model.js";
@@ -66,6 +66,24 @@ export function restoreReportPages(content) {
     }
   }
   return result;
+}
+
+export function getReportBody(editor) {
+  if (!editor || (editor.isEmpty() && !editor.children.some(isReportNode))) return "";
+  const body = editor.getHtml();
+  return isEmptyParagraph(editor.children.at(-1)) ? withoutTrailingEmptyParagraph(body) : body;
+}
+
+export async function renderRecordBody(report, captureForm) {
+  const content = restoreReportPages(report.content);
+  const forms = Array.from(SlateNode.elements({ children: content }), ([node]) => node).filter(
+    node => isReportNode(node) && node.block.kind === "form"
+  );
+  if (!forms.length) throw new Error("请先在报告配置中加入自定义表单组件并保存");
+
+  const { html } = await captureForm();
+  for (const node of forms) node.block = { ...node.block, html };
+  return getReportBody(createEditor({ content }));
 }
 
 if (!import.meta.hot?.data.reportBlockRegistered) {

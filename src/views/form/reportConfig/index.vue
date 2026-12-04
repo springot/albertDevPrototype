@@ -1,54 +1,57 @@
 <template>
-  <section v-loading="loading" class="card report-config-page">
-    <header class="report-config-toolbar">
-      <h2>报告配置</h2>
-      <div class="report-config-actions">
-        <a v-if="savedFile" :href="reportFileUrl(savedFile)" download>下载已保存 PDF</a>
+  <Spin :spinning="loading" wrapper-class-name="card report-config-page">
+    <Flex component="header" class="report-config-toolbar" align="center" justify="space-between" wrap="wrap" gap="small">
+      <Typography.Title :level="5" style="margin: 0">报告配置</Typography.Title>
+      <Space class="report-config-actions" wrap>
         <Button type="primary" :loading="saving" :disabled="importing || !editor" @click="save">保存</Button>
         <Button :disabled="importing || !editor" @click="preview">预览</Button>
         <Popconfirm title="清空当前报告内容和设置？" ok-text="清空" cancel-text="取消" @confirm="clearReport">
           <Button danger :disabled="importing || !editor">清空</Button>
         </Popconfirm>
-      </div>
-    </header>
+      </Space>
+    </Flex>
 
     <div class="report-config-layout">
       <aside class="report-config-library" aria-label="报告组件和元素">
-        <Collapse v-model:active-key="openPanels" :bordered="false">
+        <Collapse v-model:active-key="openPanels" :bordered="false" size="small">
           <Collapse.Panel key="blocks" header="报告组件">
-            <div class="report-block-list">
-              <button
-                v-for="item in palette"
-                :key="item.kind"
-                class="report-block-button"
-                type="button"
-                draggable="true"
-                :disabled="!editor || (importing && item.kind === 'form')"
-                @dragstart="startDrag($event, item.kind)"
-                @click="addBlock(item.kind)"
-              >
-                <component :is="item.icon" aria-hidden="true" />
-                <span>{{ REPORT_BLOCK_NAMES[item.kind] }}</span>
-              </button>
-            </div>
+            <Row class="report-block-list" :gutter="[8, 8]">
+              <Col v-for="item in palette" :key="item.kind" :xs="8" :md="12">
+                <Button
+                  block
+                  draggable="true"
+                  class="report-block-button"
+                  :disabled="!editor || (importing && item.kind === 'form')"
+                  @dragstart="startDrag($event, item.kind)"
+                  @click="addBlock(item.kind)"
+                >
+                  <Space direction="vertical" :size="4">
+                    <component :is="item.icon" aria-hidden="true" />
+                    <span>{{ REPORT_BLOCK_NAMES[item.kind] }}</span>
+                  </Space>
+                </Button>
+              </Col>
+            </Row>
           </Collapse.Panel>
           <Collapse.Panel key="elements" header="报告元素">
-            <div v-for="kind in elementKinds" :key="kind" class="report-element-toggle">
-              <button type="button" :disabled="!elements[kind].enabled" @click="selectElement(kind)">
-                {{ REPORT_ELEMENT_NAMES[kind] }}
-              </button>
-              <Switch
-                size="small"
-                :aria-label="REPORT_ELEMENT_NAMES[kind]"
-                :checked="elements[kind].enabled"
-                @update:checked="toggleElement(kind, Boolean($event))"
-              />
-            </div>
+            <Flex vertical gap="small">
+              <Flex v-for="kind in elementKinds" :key="kind" align="center" justify="space-between">
+                <Button size="small" type="text" :disabled="!elements[kind].enabled" @click="selectElement(kind)">
+                  {{ REPORT_ELEMENT_NAMES[kind] }}
+                </Button>
+                <Switch
+                  size="small"
+                  :aria-label="REPORT_ELEMENT_NAMES[kind]"
+                  :checked="elements[kind].enabled"
+                  @update:checked="toggleElement(kind, $event)"
+                />
+              </Flex>
+            </Flex>
           </Collapse.Panel>
         </Collapse>
       </aside>
 
-      <main class="report-config-center">
+      <Flex component="main" class="report-config-center" vertical>
         <Toolbar class="report-editor-toolbar" :editor="editor" :default-config="toolbarConfig" mode="simple" />
         <div
           ref="canvas"
@@ -81,17 +84,16 @@
             </div>
           </div>
         </div>
-      </main>
+      </Flex>
 
       <aside class="report-config-properties" aria-label="报告配置表单">
-        <h3>{{ panelTitle }}</h3>
-        <Form v-if="selectedBlock || activeElement" layout="vertical">
-          <template v-if="selectedBlock?.kind === 'cover'">
-            <Form.Item label="封面名称">
-              <Input aria-label="封面名称" :value="selectedBlock.title" @update:value="patchBlock({ title: $event })" />
-            </Form.Item>
-            <fieldset>
-              <legend>封面信息</legend>
+        <Card :title="panelTitle" size="small" :bordered="false">
+          <Form v-if="selectedBlock || activeElement" layout="vertical">
+            <template v-if="selectedBlock?.kind === 'cover'">
+              <Form.Item label="封面名称">
+                <Input aria-label="封面名称" :value="selectedBlock.title" @update:value="patchBlock({ title: $event })" />
+              </Form.Item>
+              <Divider orientation="left" plain>封面信息</Divider>
               <Form.Item label="单位">
                 <Input aria-label="单位" :value="selectedBlock.unit" @update:value="patchBlock({ unit: $event })" />
               </Form.Item>
@@ -100,7 +102,6 @@
               </Form.Item>
               <Form.Item label="时间">
                 <DatePicker
-                  class="report-full-width"
                   aria-label="时间"
                   placeholder="请选择时间"
                   value-format="YYYY-MM-DD"
@@ -109,156 +110,141 @@
                   @update:value="patchBlock({ date: String($event ?? '') })"
                 />
               </Form.Item>
-            </fieldset>
-          </template>
-          <template v-else-if="selectedBlock?.kind === 'heading' || selectedBlock?.kind === 'paragraph'">
-            <Form.Item :label="selectedBlock.kind === 'heading' ? '标题名称' : '名称'">
-              <Input
-                :aria-label="selectedBlock.kind === 'heading' ? '标题名称' : '名称'"
-                :value="selectedBlock.title"
-                @update:value="patchBlock({ title: $event })"
-              />
-            </Form.Item>
-            <Form.Item v-if="selectedBlock.kind === 'paragraph'" label="内容">
-              <Input.TextArea
-                aria-label="内容"
-                :rows="5"
-                :value="selectedBlock.text"
-                @update:value="patchBlock({ text: $event })"
-              />
-            </Form.Item>
-            <Form.Item label="字号">
-              <Select :value="selectedBlock.size" :options="fontSizes" @update:value="patchBlock({ size: Number($event) })" />
-            </Form.Item>
-            <div class="report-style-options">
-              <Form.Item label="文字颜色">
-                <input
-                  type="color"
-                  aria-label="文字颜色"
-                  :value="selectedBlock.color"
-                  @input="patchBlock({ color: inputValue($event) })"
+            </template>
+            <template v-else-if="selectedBlock?.kind === 'heading' || selectedBlock?.kind === 'paragraph'">
+              <Form.Item :label="selectedBlock.kind === 'heading' ? '标题名称' : '名称'">
+                <Input
+                  :aria-label="selectedBlock.kind === 'heading' ? '标题名称' : '名称'"
+                  :value="selectedBlock.title"
+                  @update:value="patchBlock({ title: $event })"
                 />
               </Form.Item>
-              <Checkbox :checked="selectedBlock.bold" @update:checked="patchBlock({ bold: Boolean($event) })">加粗</Checkbox>
-            </div>
-          </template>
-          <template v-else-if="activeMargin">
-            <Form.Item label="文字">
-              <Input v-model:value="activeMargin.text" :aria-label="`${panelTitle}文字`" />
+              <Form.Item v-if="selectedBlock.kind === 'paragraph'" label="内容">
+                <Input.TextArea
+                  aria-label="内容"
+                  :rows="5"
+                  :value="selectedBlock.text"
+                  @update:value="patchBlock({ text: $event })"
+                />
+              </Form.Item>
+              <Form.Item label="字号">
+                <Select :value="selectedBlock.size" :options="fontSizes" @update:value="patchBlock({ size: Number($event) })" />
+              </Form.Item>
+              <Flex align="center" :gap="16">
+                <Form.Item label="文字颜色">
+                  <input
+                    type="color"
+                    aria-label="文字颜色"
+                    :value="selectedBlock.color"
+                    @input="patchBlock({ color: inputValue($event) })"
+                  />
+                </Form.Item>
+                <Checkbox :checked="selectedBlock.bold" @update:checked="patchBlock({ bold: Boolean($event) })">加粗</Checkbox>
+              </Flex>
+            </template>
+            <template v-else-if="activeMargin">
+              <Form.Item label="文字">
+                <Input v-model:value="activeMargin.text" :aria-label="`${panelTitle}文字`" />
+              </Form.Item>
+              <Form.Item label="文字大小（px）">
+                <InputNumber
+                  :min="8"
+                  :max="48"
+                  :value="activeMargin.size"
+                  @update:value="activeMargin.size = Number($event ?? 12)"
+                />
+              </Form.Item>
+              <Form.Item label="对齐方式">
+                <Select v-model:value="activeMargin.align" :options="alignments" />
+              </Form.Item>
+            </template>
+            <template v-else-if="activeElement === 'watermark'">
+              <Form.Item label="水印文字">
+                <Input v-model:value="elements.watermark.text" aria-label="水印文字" />
+              </Form.Item>
+              <Form.Item v-for="field in watermarkFields" :key="field.key" :label="field.label">
+                <InputNumber
+                  :aria-label="field.label"
+                  :min="field.min"
+                  :max="field.max"
+                  :value="elements.watermark[field.key]"
+                  @update:value="elements.watermark[field.key] = Number($event ?? field.fallback)"
+                />
+              </Form.Item>
+            </template>
+            <Form.Item v-else-if="activeElement === 'background'" label="报告背景颜色">
+              <input v-model="elements.background.color" type="color" aria-label="报告背景颜色" />
             </Form.Item>
-            <Form.Item label="文字大小（px）">
-              <InputNumber
-                class="report-full-width"
-                :min="8"
-                :max="48"
-                :value="activeMargin.size"
-                @update:value="activeMargin.size = Number($event ?? 12)"
-              />
-            </Form.Item>
-            <Form.Item label="对齐方式">
-              <Select v-model:value="activeMargin.align" :options="alignments" />
-            </Form.Item>
-          </template>
-          <template v-else-if="activeElement === 'watermark'">
-            <Form.Item label="水印文字">
-              <Input v-model:value="elements.watermark.text" aria-label="水印文字" />
-            </Form.Item>
-            <Form.Item label="文字大小（px）">
-              <InputNumber
-                class="report-full-width"
-                :min="12"
-                :max="120"
-                :value="elements.watermark.size"
-                @update:value="elements.watermark.size = Number($event ?? 48)"
-              />
-            </Form.Item>
-            <Form.Item label="透明度（%）">
-              <InputNumber
-                class="report-full-width"
-                :min="0"
-                :max="100"
-                :value="elements.watermark.opacity"
-                @update:value="elements.watermark.opacity = Number($event ?? 15)"
-              />
-            </Form.Item>
-            <Form.Item label="倾斜角度（°）">
-              <InputNumber
-                class="report-full-width"
-                :min="-90"
-                :max="90"
-                :value="elements.watermark.angle"
-                @update:value="elements.watermark.angle = Number($event ?? -30)"
-              />
-            </Form.Item>
-          </template>
-          <Form.Item v-else-if="activeElement === 'background'" label="报告背景颜色">
-            <input v-model="elements.background.color" type="color" aria-label="报告背景颜色" />
-          </Form.Item>
-          <Button v-if="selectedBlock" danger @click="removeBlock">删除组件</Button>
-        </Form>
-        <p v-else class="report-config-hint">拖入或选中组件后可编辑设置。</p>
+            <Button v-if="selectedBlock" danger @click="removeBlock">删除组件</Button>
+          </Form>
+          <Typography.Text v-else type="secondary">拖入或选中组件后可编辑设置。</Typography.Text>
+        </Card>
       </aside>
     </div>
 
-    <div v-if="snapshot" ref="snapshotRoot" class="report-config-snapshot" aria-hidden="true" inert>
-      <FormCreate :rule="snapshot.rules" :option="snapshot.options" disabled />
-    </div>
+    <ReportFormSnapshot ref="formSnapshot" />
 
-    <Modal v-model:open="previewOpen" title="报告预览" width="min(1100px, 94vw)" :footer="null" @after-close="releasePreview">
+    <Modal v-model:open="previewOpen" title="报告预览" width="min(1100px, 94vw)" @after-close="releasePreview">
       <Spin v-if="previewing" class="report-preview-status" />
-      <p v-else-if="previewError" role="alert">{{ previewError }}</p>
+      <Alert v-else-if="previewError" type="error" show-icon :message="previewError" />
       <iframe v-else-if="previewUrl" class="report-preview-frame" title="报告 PDF 预览" :src="previewUrl" />
-      <p v-if="previewUrl"><a :href="previewUrl" download="报告.pdf">下载预览 PDF</a></p>
+      <template #footer>
+        <Button v-if="previewUrl" :href="previewUrl" download="报告.pdf">下载预览 PDF</Button>
+      </template>
     </Modal>
-  </section>
+  </Spin>
 </template>
 
 <script setup name="reportConfig">
-import { Collection, Document, Files, Minus, Notebook, Tickets } from "@element-plus/icons-vue";
+import {
+  CopyOutlined,
+  FileOutlined,
+  FileTextOutlined,
+  FontSizeOutlined,
+  FormOutlined,
+  MinusOutlined
+} from "@ant-design/icons-vue";
 import { SlateEditor, SlateTransforms } from "@wangeditor/editor";
 import { Editor, Toolbar } from "@wangeditor/editor-for-vue";
 import {
+  Alert,
   Button,
+  Card,
   Checkbox,
+  Col,
   Collapse,
   DatePicker,
+  Divider,
+  Flex,
   Form,
   Input,
   InputNumber,
+  message,
   Modal,
   Popconfirm,
+  Row,
   Select,
+  Space,
   Spin,
-  Switch
+  Switch,
+  Typography
 } from "ant-design-vue";
 import zhCN from "ant-design-vue/es/locale/zh_CN";
-import { ElMessage } from "element-plus";
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from "vue";
-import { loadFillableForm } from "@/views/form/customForm/api";
-import { useBusinessFormRenderer } from "@/views/form/customForm/designer";
-import { loadReport, previewReport, reportFileUrl, saveReport } from "./api.js";
-import { captureReportCurves } from "./curveImage.js";
-import {
-  createReportNode,
-  isEmptyParagraph,
-  isReportNode,
-  isReportPage,
-  restoreReportPages,
-  withoutTrailingEmptyParagraph
-} from "./editor.js";
-import { snapshotForm } from "./formSnapshot.js";
+import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from "vue";
+import { loadForm } from "@/views/form/customForm/api";
+import { loadReport, previewReport, saveReport } from "./api.js";
+import { createReportNode, getReportBody, isEmptyParagraph, isReportNode, isReportPage, restoreReportPages } from "./editor.js";
 import { createReportElements, REPORT_BLOCK_NAMES, REPORT_ELEMENT_NAMES } from "./model.js";
+import ReportFormSnapshot from "./ReportFormSnapshot.vue";
 import "@wangeditor/editor/dist/css/style.css";
 
-const renderer = useBusinessFormRenderer();
-const FormCreate = renderer.$form();
 const palette = [
-  { kind: "cover", icon: Notebook },
-  { kind: "heading", icon: Collection },
-  { kind: "paragraph", icon: Document },
-  { kind: "page", icon: Files },
-  { kind: "divider", icon: Minus },
-  { kind: "form", icon: Tickets }
+  { kind: "cover", icon: FileOutlined },
+  { kind: "heading", icon: FontSizeOutlined },
+  { kind: "paragraph", icon: FileTextOutlined },
+  { kind: "page", icon: CopyOutlined },
+  { kind: "divider", icon: MinusOutlined },
+  { kind: "form", icon: FormOutlined }
 ];
 const elementKinds = Object.keys(REPORT_ELEMENT_NAMES);
 const dragType = "application/x-geeker-report-block";
@@ -285,6 +271,11 @@ const alignments = [
   { value: "center", label: "居中" },
   { value: "right", label: "右对齐" }
 ];
+const watermarkFields = [
+  { key: "size", label: "文字大小（px）", min: 12, max: 120, fallback: 48 },
+  { key: "opacity", label: "透明度（%）", min: 0, max: 100, fallback: 15 },
+  { key: "angle", label: "倾斜角度（°）", min: -90, max: 90, fallback: -30 }
+];
 
 const openPanels = ref(["blocks", "elements"]);
 const loading = ref(true);
@@ -293,13 +284,11 @@ const importing = ref(false);
 const editor = shallowRef();
 const initialContent = shallowRef();
 const canvas = ref();
-const snapshotRoot = ref();
-const snapshot = shallowRef();
+const formSnapshot = ref();
 const elements = reactive(createReportElements());
 const selectedBlock = shallowRef();
 const activePageId = ref();
 const activeElement = ref();
-const savedFile = ref("");
 const previewOpen = ref(false);
 const previewing = ref(false);
 const previewUrl = ref("");
@@ -432,26 +421,9 @@ function insertionIndex(current, children, y) {
 }
 
 async function importForm() {
-  const result = await loadFillableForm();
-  if (!result) throw new Error("请先在自定义表单配置页保存表单");
-  const { definition, entry } = result;
-  const rules = renderer.parseJson(JSON.stringify(definition.rules));
-  const [options] = renderer.parseJson(JSON.stringify([definition.options]));
-  snapshot.value = {
-    rules,
-    options: { ...options, submitBtn: false, resetBtn: false, formData: { ...options.formData, ...entry?.values } }
-  };
-  try {
-    await nextTick();
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-    const root = snapshotRoot.value;
-    if (!root?.querySelector(".form-create")) throw new Error("自定义表单渲染失败");
-    const curves = await captureReportCurves(root, entry?.curveQueries);
-    const title = definition.options.formName;
-    return { title: typeof title === "string" && title.trim() ? title : "自定义表单", html: snapshotForm(root, curves) };
-  } finally {
-    snapshot.value = undefined;
-  }
+  const definition = await loadForm();
+  if (!definition?.rules.length) throw new Error("请先在自定义表单配置页保存表单");
+  return formSnapshot.value.capture(definition);
 }
 
 function contentEnd(children) {
@@ -502,40 +474,31 @@ async function addBlock(kind, position) {
         ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     });
   } catch (error) {
-    ElMessage.error(errorText(error, "添加报告组件失败"));
+    message.error(errorText(error, "添加报告组件失败"));
   } finally {
     if (kind === "form") importing.value = false;
   }
 }
 
-function getBody() {
-  const current = editor.value;
-  if (!current || (current.isEmpty() && !current.children.some(isReportNode))) return "";
-  const body = current.getHtml();
-  return isEmptyParagraph(current.children.at(-1)) ? withoutTrailingEmptyParagraph(body) : body;
-}
-
 async function save() {
-  const body = getBody();
   const current = editor.value;
   if (saving.value || !current) return;
-  if (!body) return ElMessage.warning("请先添加报告内容");
+  if (current.isEmpty() && !current.children.some(isReportNode)) return message.warning("请先添加报告内容");
   saving.value = true;
   try {
-    const result = await saveReport({ body, content: current.children, elements });
-    savedFile.value = result.fileName;
-    ElMessage.success("报告已保存为 PDF");
+    await saveReport({ content: current.children, elements });
+    message.success("报告配置已保存");
   } catch (error) {
-    ElMessage.error(errorText(error, "保存报告失败"));
+    message.error(errorText(error, "保存报告配置失败"));
   } finally {
     saving.value = false;
   }
 }
 
 async function preview() {
-  const body = getBody();
+  const body = getReportBody(editor.value);
   if (previewing.value) return;
-  if (!body) return ElMessage.warning("请先添加报告内容");
+  if (!body) return message.warning("请先添加报告内容");
   releasePreview();
   previewError.value = "";
   previewOpen.value = true;
@@ -572,10 +535,9 @@ onMounted(async () => {
     if (report) {
       Object.assign(elements, report.elements);
       initialContent.value = restoreReportPages(report.content);
-      savedFile.value = report.fileName;
     }
   } catch (error) {
-    ElMessage.error(errorText(error, "读取报告配置失败"));
+    message.error(errorText(error, "读取报告配置失败"));
   } finally {
     loading.value = false;
   }

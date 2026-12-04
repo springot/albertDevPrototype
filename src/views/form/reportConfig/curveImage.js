@@ -63,13 +63,14 @@ async function renderCurveImage(result, query, isSample) {
   }
 }
 
-export async function captureReportCurves(root, queries = {}) {
+export async function captureReportCurves(root, queries = {}, showSample = true) {
   const now = dayjs();
   const sample = { name: "机组功率", start: now.subtract(1, "day").unix(), end: now.unix(), frequency: 3600 };
   const nodes = Array.from(root.querySelectorAll("[data-report-uplot]"));
   const images = await Promise.all(
     nodes.map(async node => {
       const saved = queries[node.dataset.reportUplot ?? ""];
+      if (!saved && !showSample) return [node, null];
       const query = saved ?? sample;
       const result = await queryCurve(query);
       const image = result.series.length ? await renderCurveImage(result, query, !saved) : null;

@@ -13,7 +13,7 @@ import { createReportElements, REPORT_BLOCK_NAMES, reportColor, reportNumber } f
 import { readJson, RequestError, sendJson } from "./localRequest";
 
 type ReportElements = ReturnType<typeof cleanElements>;
-type SavedReport = { content: unknown[]; elements: ReportElements; fileName: string };
+type SavedReport = { content: unknown[]; elements: ReportElements };
 
 const runBrowser = promisify(execFile);
 const fileNamePattern = /^report-\d+-[0-9a-f-]{36}\.pdf$/;
@@ -123,16 +123,6 @@ function cleanContent(content: unknown[], depth = 0): unknown[] {
   });
 }
 
-function parseReport(value: unknown) {
-  if (!isRecord(value) || typeof value.body !== "string" || !isRecord(value.elements)) {
-    throw new RequestError(400, "报告内容格式不正确");
-  }
-  const body = cleanHtml(value.body.trim());
-  if (!body) throw new RequestError(400, "请先添加报告内容");
-  const elements = cleanElements(value.elements);
-  return { body, elements, content: value.content };
-}
-
 async function findBrowser() {
   const programFiles = [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], process.env.LOCALAPPDATA].filter(
     (value): value is string => !!value
@@ -207,23 +197,15 @@ async function readDraft(path: string): Promise<SavedReport | null> {
   }
 }
 
-async function saveDraft(directory: string, draft: Omit<SavedReport, "fileName">, pdf: Buffer) {
+async function saveDraft(directory: string, draft: SavedReport) {
   await mkdir(directory, { recursive: true });
-  const id = `${Date.now()}-${randomUUID()}`;
-  const fileName = `report-${id}.pdf`;
-  const filePath = join(directory, fileName);
-  const tempDraft = join(directory, `${id}.local`);
-  await writeFile(filePath, pdf, { flag: "wx" });
+  const tempDraft = join(directory, `${randomUUID()}.local`);
   try {
-    await writeFile(tempDraft, `${JSON.stringify({ ...draft, fileName }, null, 2)}\n`, { flag: "wx" });
+    await writeFile(tempDraft, `${JSON.stringify(draft, null, 2)}\n`, { flag: "wx" });
     await rename(tempDraft, join(directory, "report.json"));
-  } catch (error) {
-    await rm(filePath, { force: true });
-    throw error;
   } finally {
     await rm(tempDraft, { force: true });
   }
-  return fileName;
 }
 
 export function reportLocalPlugin(): Plugin {
@@ -250,19 +232,33 @@ export function reportLocalPlugin(): Plugin {
           if (req.method !== "POST" || (resource !== "preview" && resource !== "save")) {
             throw new RequestError(405, "请求方式不受支持");
           }
-          const { body, elements, content } = parseReport(await readJson(req, 8));
-          if (resource === "preview") return sendPdf(res, await createPdf(body, elements));
+          const value = await readJson(req, 8);
+          if (!isRecord(value) || !isRecord(value.elements)) throw new RequestError(400, "报告配置格式不正确");
+          const elements = cleanElements(value.elements);
+          if (resource === "preview") {
+            if (typeof value.body !== "string") throw new RequestError(400, "报告内容格式不正确");
+            const body = cleanHtml(value.body.trim());
+            if (!body) throw new RequestError(400, "请先添加报告内容");
+            return sendPdf(res, await createPdf(body, elements));
+          }
+
+          const { content } = value;
           if (!Array.isArray(content)) throw new RequestError(400, "报告配置格式不正确");
-          const draft = { content: cleanContent(content), elements };
-          const fileName = await saveDraft(directory, draft, await createPdf(body, elements));
-          sendJson(res, { fileName });
+          if (!content.length) throw new RequestError(400, "请先添加报告内容");
+          await saveDraft(directory, { content: cleanContent(content), elements });
+          sendJson(res, { saved: true });
         } catch (error) {
           if (error instanceof RequestError) return sendJson(res, { message: error.message }, error.status);
           if ((error as NodeJS.ErrnoException).code === "ENOENT" && resource === "file") {
             return sendJson(res, { message: "报告文件不存在" }, 404);
           }
           server.config.logger.error(error instanceof Error ? error.message : String(error));
-          const message = req.method === "GET" ? "读取本地报告失败" : "生成 PDF 失败，请检查本机浏览器是否可用";
+          const message =
+            resource === "save"
+              ? "保存报告配置失败"
+              : resource === "preview"
+                ? "生成 PDF 失败，请检查本机浏览器是否可用"
+                : "读取本地报告失败";
           sendJson(res, { message }, 500);
         }
       });

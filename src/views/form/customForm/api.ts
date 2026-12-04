@@ -1,4 +1,12 @@
-import type { CurveQuery, CurveResult, FillableForm, FormDefinition, FormEntry, SavedFormEntry } from "./model";
+import type {
+  CurveQuery,
+  CurveResult,
+  FillableForm,
+  FormDefinition,
+  FormRecordInput,
+  FormRecordSummary,
+  SavedFormRecord
+} from "./model";
 
 async function request<T>(resource: string, method: "GET" | "POST", body?: unknown): Promise<T> {
   const response = await fetch(`${import.meta.env.BASE_URL}mock/customForm/${resource}`, {
@@ -16,8 +24,14 @@ export const loadForm = async () => (await request<{ definition: FormDefinition 
 
 export const saveForm = (definition: FormDefinition) => request<{ saved: true }>("definition", "POST", definition);
 
-export const loadFillableForm = async () => (await request<{ form: FillableForm | null }>("entry", "GET")).form;
-
-export const saveFormEntry = (entry: FormEntry) => request<Pick<SavedFormEntry, "savedAt">>("entry", "POST", entry);
-
 export const queryCurve = (query: CurveQuery) => request<CurveResult>("curve", "POST", query);
+
+export const loadRecordForm = async () => (await request<{ form: FillableForm | null }>("entry?blank=1", "GET")).form;
+
+export const loadFormRecords = async () => (await request<{ records: FormRecordSummary[] }>("records", "GET")).records;
+
+export const loadFormRecord = async (id: string) =>
+  (await request<{ record: SavedFormRecord }>(`record?id=${encodeURIComponent(id)}`, "GET")).record;
+
+export const createFormRecord = async (entry: FormRecordInput) =>
+  (await request<{ record: FormRecordSummary }>("records", "POST", entry)).record;

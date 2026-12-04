@@ -15,6 +15,7 @@ stats.html
 *.local
 /local-data/custom-form.json
 /local-data/custom-form-data.json
+/local-data/form-records/
 /local-data/reports/
 vite.config.ts.timestamp-*.mjs
 .agents
