@@ -1,0 +1,123 @@
+import { escapeHtml, reportColor, reportNumber } from "./experimentReportModel.js";
+
+// 编辑器展示和 HTML 导出共用报告块结构，编辑模式可补充占位和样式优先级。
+export function renderReportBlock(block, editing = false, content = "") {
+  switch (block.kind) {
+    case "cover": {
+      const details = [
+        ["单位", block.unit],
+        ["报告人", block.author],
+        ["时间", block.date]
+      ].filter(([, value]) => value || editing);
+      return `<section class="experiment-report-cover"><h1>${escapeHtml(block.title)}</h1><dl>${details
+        .map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value || (editing ? "—" : ""))}</dd></div>`)
+        .join("")}</dl></section>`;
+    }
+    case "heading":
+    case "paragraph": {
+      const priority = editing ? " !important" : "";
+      const style = `font-size:${reportNumber(block.size, 10, 72, 16)}px${priority};color:${reportColor(block.color)}${priority};font-weight:${block.bold ? 700 : 400}${priority}`;
+      const title = escapeHtml(block.title);
+      if (block.kind === "heading") return `<h2 class="experiment-report-heading" style="${style}">${title}</h2>`;
+      const text = escapeHtml(block.text).replace(/\r?\n/g, "<br>");
+      return `<section class="experiment-report-paragraph" style="${style}">${title ? `<p>${title}</p>` : ""}<p>${text}</p></section>`;
+    }
+    case "page":
+      return `<section class="experiment-report-page">${content}</section>`;
+    case "divider":
+      return '<hr class="experiment-report-divider">';
+    case "form":
+      return `<section class="experiment-report-form-snapshot"><h3>${escapeHtml(block.title)}</h3>${block.html}</section>`;
+  }
+}
+
+export function renderReportDocument(body, elements, title) {
+  const { header, footer, watermark, background } = elements;
+  const paper = background.enabled ? reportColor(background.color, "#ffffff") : "#ffffff";
+  const top = header.enabled ? 24 : 17;
+  const bottom = footer.enabled ? 24 : 17;
+  const marginText = (position, element) => {
+    if (!element.enabled) return "";
+    // 把页眉页脚文字编码为 CSS 字符转义，确保引号等字符能正常打印。
+    const escaped = Array.from(element.text, char => `\\${char.codePointAt(0).toString(16)} `).join("");
+    const size = reportNumber(element.size, 8, 48, 12);
+    return `@${position}-${element.align} { content: "${escaped}"; color: #526174;
+      font: ${size}px/1.3 "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    `;
+  };
+  const watermarkStyle = `font-size:${reportNumber(watermark.size, 12, 120, 48)}px;opacity:${reportNumber(watermark.opacity, 0, 100, 15) / 100};transform:translate(-50%, -50%) rotate(${reportNumber(watermark.angle, -90, 90, -30)}deg)`;
+  const watermarkText = watermark.enabled ? escapeHtml(watermark.text) : "";
+  const screenMargin = (position, element) =>
+    element.enabled && element.text
+      ? `<div class="experiment-screen-decoration experiment-screen-${position}" style="font-size:${reportNumber(element.size, 8, 48, 12)}px;text-align:${element.align}">${escapeHtml(element.text)}</div>`
+      : "";
+  // 屏幕预览按编辑器中的页面显示。打印时由浏览器按纸张高度分页。
+  const template = document.createElement("template");
+  template.innerHTML = body;
+  for (const page of template.content.children) {
+    if (!page.matches(".experiment-report-cover, .experiment-report-page")) continue;
+    page.insertAdjacentHTML("afterbegin", screenMargin("header", header));
+    page.insertAdjacentHTML("beforeend", screenMargin("footer", footer));
+    if (watermarkText) {
+      page.insertAdjacentHTML(
+        "beforeend",
+        `<div class="experiment-screen-decoration experiment-report-watermark" style="${watermarkStyle}">${watermarkText}</div>`
+      );
+    }
+  }
+
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>${escapeHtml(title)}</title><style>
+@page { size: A4; margin: ${top}mm 17mm ${bottom}mm; background: ${paper};
+  ${marginText("top", header)}${marginText("bottom", footer)}
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: #1f2937; font: 14px/1.6 "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; overflow-wrap: anywhere; }
+main { position: relative; }
+p { margin: 0 0 10px; }
+h1, h2, h3 { line-height: 1.35; break-after: avoid; }
+img { max-width: 100%; height: auto; }
+pre { white-space: pre-wrap; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #c4ccd8; padding: 4px 6px; text-align: left; }
+th { background: #eef2f7; }
+.experiment-report-cover, .experiment-report-page { break-before: page; break-after: page; }
+.experiment-report-cover { padding: 48mm 10mm 24mm; text-align: center; break-inside: avoid; }
+.experiment-report-cover h1 { font-size: 34px; margin: 0 0 24mm; }
+.experiment-report-cover dl { display: inline-block; text-align: left; margin: 0; }
+.experiment-report-cover dl div { display: flex; gap: 12px; padding: 4px 0; }
+.experiment-report-cover dt { min-width: 3em; color: #526174; }
+.experiment-report-cover dd { margin: 0; }
+.experiment-report-heading { margin: 16px 0 9px; }
+.experiment-report-paragraph { margin-bottom: 14px; }
+.experiment-report-page { display: flow-root; min-height: 1px; }
+.experiment-report-divider { margin: 20px 0; border: 0; border-top: 1px solid #a9b6c8; }
+.experiment-report-form-snapshot { margin: 12px 0; }
+.experiment-report-uplot-image { display: block; margin: 10px 0; break-inside: avoid; }
+.experiment-report-form-row { margin-bottom: 7px; }
+.experiment-report-field-label { display: inline-block; min-width: 7em; padding-right: 9px; color: #46566b; }
+.experiment-report-field-value { white-space: pre-wrap; overflow-wrap: anywhere; }
+.experiment-report-watermark { position: fixed; top: 50%; left: 50%; max-width: 100%; pointer-events: none; color: #263752; font-weight: bold; white-space: pre-wrap; text-align: center; }
+.experiment-screen-decoration { display: none; }
+@media screen {
+  body { background: #edf0f4; padding: 16px; }
+  main { width: min(210mm, 100%); margin: 0 auto; }
+  main > .experiment-report-cover, main > .experiment-report-page {
+    position: relative; min-height: 297mm; padding: ${top}mm 17mm ${bottom}mm; margin-bottom: 16px;
+    background: ${paper}; box-shadow: 0 1px 5px #1f293722;
+  }
+  main > .experiment-report-cover { padding-top: 48mm; }
+  .experiment-screen-decoration { display: block; position: absolute; }
+  .experiment-screen-header, .experiment-screen-footer { inset-inline: 17mm; color: #526174; }
+  .experiment-screen-header { top: 7mm; }
+  .experiment-screen-footer { bottom: 7mm; }
+  .experiment-print-watermark { display: none; }
+}
+</style></head><body>
+${watermarkText ? `<div class="experiment-print-watermark experiment-report-watermark" style="${watermarkStyle}">${watermarkText}</div>` : ""}
+<main>${template.innerHTML}</main></body></html>`;
+}

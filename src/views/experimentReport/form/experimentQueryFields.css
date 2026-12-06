@@ -1,0 +1,15 @@
+.experiment-query-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+}
+.experiment-curve-period {
+  display: grid;
+  gap: 4px;
+  max-width: 100%;
+}
+.experiment-query-error {
+  color: #d9363e;
+}

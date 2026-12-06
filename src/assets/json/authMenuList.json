@@ -537,6 +537,64 @@
       ]
     },
     {
+      "path": "/experimentReport",
+      "name": "experimentReport",
+      "redirect": "/experimentReport/records",
+      "meta": {
+        "icon": "Files",
+        "title": "实验报告",
+        "isLink": "",
+        "isHide": false,
+        "isFull": false,
+        "isAffix": false,
+        "isKeepAlive": false
+      },
+      "children": [
+        {
+          "path": "/experimentReport/records",
+          "name": "experimentFormRecords",
+          "component": "/experimentReport/ExperimentFormRecords",
+          "meta": {
+            "icon": "List",
+            "title": "表单记录列表",
+            "isLink": "",
+            "isHide": false,
+            "isFull": false,
+            "isAffix": false,
+            "isKeepAlive": false
+          }
+        },
+        {
+          "path": "/experimentReport/form",
+          "name": "experimentFormDesigner",
+          "component": "/experimentReport/ExperimentFormDesigner",
+          "meta": {
+            "icon": "Edit",
+            "title": "自定义表单配置",
+            "isLink": "",
+            "isHide": false,
+            "isFull": false,
+            "isAffix": false,
+            "isKeepAlive": true
+          }
+        },
+        {
+          "path": "/experimentReport/config",
+          "name": "experimentReportDesigner",
+          "component": "/experimentReport/ExperimentReportDesigner",
+          "meta": {
+            "icon": "Files",
+            "title": "报告配置",
+            "isLink": "",
+            "isHide": false,
+            "isFull": false,
+            "isAffix": false,
+            "isKeepAlive": true
+          }
+        }
+      ]
+    },
+    {
       "path": "/echarts",
       "name": "echarts",
       "redirect": "/echarts/waterChart",

@@ -1,0 +1,230 @@
+.experiment-report-config-page {
+  height: 100%;
+  min-height: 620px;
+  padding: 0;
+  overflow: hidden;
+}
+.experiment-report-config-page > .ant-spin-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: inherit;
+}
+.experiment-report-config-toolbar {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e4e7ed;
+}
+.experiment-report-config-layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 204px minmax(0, 1fr) 272px;
+  min-height: 0;
+}
+.experiment-report-config-library,
+.experiment-report-config-properties {
+  min-width: 0;
+  overflow: auto;
+  background: #ffffff;
+}
+.experiment-report-config-library {
+  border-right: 1px solid #e4e7ed;
+}
+.experiment-report-block-list .experiment-report-block-button {
+  min-height: 64px;
+  padding-inline: 2px;
+  font-size: 12px;
+}
+.experiment-report-block-button:enabled {
+  cursor: grab;
+}
+.experiment-report-block-button .anticon {
+  font-size: 20px;
+}
+.experiment-report-config-center {
+  min-width: 0;
+  min-height: 0;
+  background: #f2f3f5;
+}
+.experiment-report-editor-toolbar {
+  border-bottom: 1px solid #e4e7ed;
+}
+.experiment-report-editor-scroll {
+  flex: 1;
+  padding: 18px;
+  overflow: auto;
+}
+.experiment-report-editor-paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 794px);
+  min-height: 520px;
+  padding: 18px clamp(12px, 3vw, 30px);
+  margin-inline: auto;
+  color: #1f2937;
+  background-color: var(--report-paper-color);
+  box-shadow: 0 1px 5px #1f293722;
+}
+.experiment-report-editor-paper:has(.experiment-report-page) {
+  padding: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+.experiment-report-paper-header,
+.experiment-report-paper-footer {
+  position: relative;
+  color: #526174;
+  overflow-wrap: anywhere;
+}
+.experiment-report-paper-header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ccd4df;
+}
+.experiment-report-paper-footer {
+  padding-top: 10px;
+  border-top: 1px solid #ccd4df;
+}
+.experiment-report-paper-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  max-width: 100%;
+  font-weight: bold;
+  color: #263752;
+  text-align: center;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.experiment-report-editor-content {
+  position: relative;
+  flex: 1;
+  min-height: 430px;
+}
+.experiment-report-editor-content .w-e-text-container,
+.experiment-report-editor-content [data-slate-editor] {
+  min-height: 420px;
+  background: transparent;
+}
+.experiment-report-editor-content .w-e-text-container [data-slate-editor] {
+  padding-inline: 0;
+}
+.experiment-report-editor-content .experiment-report-block {
+  padding: 3px 6px;
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+.experiment-report-editor-content .experiment-report-block:hover,
+.experiment-report-editor-content :is(.experiment-report-block, .experiment-report-page).experiment-report-block-active {
+  border-color: #409eff;
+}
+.experiment-report-editor-content .experiment-report-cover {
+  min-height: 360px;
+  padding: 78px 8px 40px;
+  text-align: center;
+}
+.experiment-report-editor-content .experiment-report-cover h1 {
+  margin-bottom: 38px;
+  font-size: 30px;
+}
+.experiment-report-editor-content .experiment-report-cover dl {
+  display: inline-block;
+  text-align: left;
+}
+.experiment-report-editor-content .experiment-report-cover dl > div {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.experiment-report-editor-content .experiment-report-cover dt {
+  width: 3em;
+  color: #526174;
+}
+.experiment-report-editor-content .experiment-report-cover dd {
+  margin: 0;
+}
+
+// 编辑器按 A4 纸张比例展示页面，PDF 的实际分页在 document.js 中定义。
+.experiment-report-editor-content .experiment-report-page {
+  box-sizing: border-box;
+  display: flow-root;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  padding: clamp(14px, 3vw, 48px);
+  margin: 0 0 18px;
+  overflow-wrap: anywhere;
+  background-color: var(--report-paper-color);
+  border: 1px solid transparent;
+  box-shadow: 0 1px 5px #1f293722;
+}
+.experiment-report-editor-content .experiment-report-page:last-child {
+  margin-bottom: 0;
+}
+.experiment-report-editor-paper:has(.experiment-report-page) .experiment-report-block:has(> .experiment-report-cover) {
+  aspect-ratio: 210 / 297;
+  margin: 0 0 18px;
+  background-color: var(--report-paper-color);
+  box-shadow: 0 1px 5px #1f293722;
+}
+.experiment-report-editor-content .experiment-report-paragraph > p {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  color: inherit !important;
+}
+.experiment-report-editor-content .experiment-report-divider {
+  border: 0;
+  border-top: 1px solid #a9b6c8;
+}
+.experiment-report-form-snapshot table {
+  width: 100%;
+  table-layout: fixed;
+}
+.experiment-report-uplot-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 10px 0;
+}
+.experiment-report-form-row {
+  margin-bottom: 6px;
+}
+.experiment-report-field-label {
+  display: inline-block;
+  padding-right: 9px;
+  color: #526174;
+}
+.experiment-report-field-value {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.experiment-report-config-properties {
+  border-left: 1px solid #e4e7ed;
+}
+.experiment-report-config-properties .ant-form-item {
+  margin-bottom: 12px;
+}
+.experiment-report-config-properties :is(.ant-picker, .ant-input-number) {
+  width: 100%;
+}
+
+@media (width < 1100px) {
+  .experiment-report-config-layout {
+    grid-template-columns: 170px minmax(0, 1fr) 220px;
+  }
+}
+
+@media (width < 768px) {
+  .experiment-report-config-page {
+    height: auto;
+  }
+  .experiment-report-config-layout {
+    grid-template-columns: 1fr;
+  }
+  .experiment-report-config-library,
+  .experiment-report-config-properties {
+    border: 0;
+  }
+}
