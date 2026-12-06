@@ -1,0 +1,12 @@
+.formcreate-wangeditor-pdf-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-x: hidden;
+  background-color: var(--fwp-panel-background, var(--el-bg-color, #ffffff));
+  border: 1px solid var(--fwp-panel-border, var(--el-border-color-light, #e4e7ed));
+  border-radius: 6px;
+  box-shadow: 0 0 12px rgb(0 0 0 / 5%);
+}
+.formcreate-wangeditor-pdf-panel * {
+  box-sizing: border-box;
+}

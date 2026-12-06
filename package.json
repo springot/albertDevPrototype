@@ -1,6 +1,9 @@
 {
   "name": "albert-dev-prototype",
   "private": true,
+  "workspaces": [
+    "packages/experiment-report"
+  ],
   "version": "1.2.0",
   "type": "module",
   "description": "albert dev prototype system",
@@ -22,6 +25,7 @@
     "build:test": "vue-tsc && vite build --mode test",
     "build:pro": "vue-tsc && vite build --mode production",
     "type:check": "vue-tsc --noEmit --skipLibCheck",
+    "build:experiment-report": "npm run build --workspace formcreate-wangeditor-pdf",
     "preview": "pnpm build:dev && vite preview",
     "lint:eslint": "eslint --fix --ext .js,.ts,.vue ./src",
     "lint:prettier": "prettier --write \"src/**/*.{js,ts,json,tsx,css,less,scss,vue,html,md}\"",
@@ -52,6 +56,7 @@
     "echarts": "^5.5.1",
     "echarts-liquidfill": "^3.1.0",
     "element-plus": "^2.7.6",
+    "formcreate-wangeditor-pdf": "file:packages/experiment-report",
     "jquery": "^2.2.4",
     "luckysheet": "^2.1.13",
     "md5": "^2.3.0",

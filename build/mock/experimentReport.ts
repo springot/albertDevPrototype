@@ -8,13 +8,13 @@ import type {
   FormRecordInput,
   FormRecordSummary,
   SavedFormRecord
-} from "../../src/views/experimentReport/form/experimentFormModel";
+} from "../../packages/experiment-report/src/form/experimentFormModel";
 import {
   createReportElements,
   REPORT_BLOCK_NAMES,
   reportColor,
   reportNumber
-} from "../../src/views/experimentReport/report/experimentReportModel.js";
+} from "../../packages/experiment-report/src/report/experimentReportModel.js";
 import { readJson, RequestError, sendJson } from "./localRequest";
 
 const recordIdPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;

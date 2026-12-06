@@ -24,6 +24,8 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     resolve: {
       alias: {
         "@": resolve(__dirname, "./src"),
+        "formcreate-wangeditor-pdf/runtime": resolve(__dirname, "packages/experiment-report/src/runtime.ts"),
+        "formcreate-wangeditor-pdf": resolve(__dirname, "packages/experiment-report/src/index.ts"),
         "vue-i18n": "vue-i18n/dist/vue-i18n.cjs.js"
       }
     },

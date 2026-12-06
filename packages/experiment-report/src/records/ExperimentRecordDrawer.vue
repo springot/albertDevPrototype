@@ -32,14 +32,14 @@
 </template>
 
 <script setup>
-import { Button, Drawer, Form, Input, Space, Spin } from "ant-design-vue";
-import { ElMessage } from "element-plus";
+import { Button, Drawer, Form, Input, message, Space, Spin } from "ant-design-vue";
 import { ref, shallowRef, watch } from "vue";
-import { createFormRecord, loadRecordForm } from "../experimentReportApi";
 import { useBusinessFormRenderer } from "../form/experimentFormRuntime";
+import { useExperimentReportDataSource } from "../runtime";
 
 const open = defineModel("open", { type: Boolean, required: true });
 const emit = defineEmits(["saved"]);
+const dataSource = useExperimentReportDataSource();
 const renderer = useBusinessFormRenderer();
 const FormCreate = renderer.$form();
 const api = shallowRef();
@@ -62,7 +62,7 @@ watch(open, async (visible, _previous, onCleanup) => {
   error.value = "";
   loading.value = true;
   try {
-    const result = await loadRecordForm();
+    const result = await dataSource.loadForm();
     if (!current) return;
     if (!result?.definition.rules.length) throw new Error("请先在自定义表单配置页保存表单");
     const { definition, revision } = result;
@@ -79,14 +79,14 @@ watch(open, async (visible, _previous, onCleanup) => {
 async function save() {
   const formApi = api.value;
   if (saving.value || !formApi || !form.value) return;
-  if (!name.value.trim() || !code.value.trim()) return ElMessage.warning("请填写表单名称和表单编码");
+  if (!name.value.trim() || !code.value.trim()) return message.warning("请填写表单名称和表单编码");
 
   saving.value = true;
   try {
     const valid = await formApi.validate().catch(() => false);
-    if (!valid) return ElMessage.warning("请检查表单中的填写项");
+    if (!valid) return message.warning("请检查表单中的填写项");
     // 提交填写时的表单版本，服务端会把对应的表单定义和字段值一起保存。
-    const record = await createFormRecord({
+    const record = await dataSource.createRecord({
       revision: form.value.revision,
       values: formApi.formData(),
       name: name.value.trim(),
@@ -94,9 +94,9 @@ async function save() {
     });
     emit("saved", record);
     open.value = false;
-    ElMessage.success("表单记录已保存");
+    message.success("表单记录已保存");
   } catch (cause) {
-    ElMessage.error(cause instanceof Error ? cause.message : "保存表单记录失败");
+    message.error(cause instanceof Error ? cause.message : "保存表单记录失败");
   } finally {
     saving.value = false;
   }

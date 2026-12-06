@@ -58,7 +58,7 @@
   display: flex;
   flex-direction: column;
   width: min(100%, 794px);
-  min-height: 520px;
+  min-height: max(520px, 100%);
   padding: 18px clamp(12px, 3vw, 30px);
   margin-inline: auto;
   color: #1f2937;
@@ -98,15 +98,24 @@
 }
 .experiment-report-editor-content {
   position: relative;
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-height: 430px;
+}
+.experiment-report-editor-content :is(.w-e-text-container, .w-e-scroll) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  height: auto;
 }
 .experiment-report-editor-content .w-e-text-container,
 .experiment-report-editor-content [data-slate-editor] {
-  min-height: 420px;
   background: transparent;
 }
 .experiment-report-editor-content .w-e-text-container [data-slate-editor] {
+  flex: 1;
+  min-height: 0;
   padding-inline: 0;
 }
 .experiment-report-editor-content .experiment-report-block {

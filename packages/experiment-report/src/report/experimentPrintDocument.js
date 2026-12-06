@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import { escapeHtml, reportColor, reportNumber } from "./experimentReportModel.js";
 
 // 编辑器展示和 HTML 导出共用报告块结构，编辑模式可补充占位和样式优先级。
@@ -26,8 +27,10 @@ export function renderReportBlock(block, editing = false, content = "") {
       return `<section class="experiment-report-page">${content}</section>`;
     case "divider":
       return '<hr class="experiment-report-divider">';
-    case "form":
-      return `<section class="experiment-report-form-snapshot"><h3>${escapeHtml(block.title)}</h3>${block.html}</section>`;
+    case "form": {
+      const html = DOMPurify.sanitize(block.html, { USE_PROFILES: { html: true } });
+      return `<section class="experiment-report-form-snapshot"><h3>${escapeHtml(block.title)}</h3>${html}</section>`;
+    }
   }
 }
 
