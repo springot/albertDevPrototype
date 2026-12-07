@@ -8,7 +8,7 @@
 npm install formcreate-wangeditor-pdf vue@^3.5 vue-router@^4
 ```
 
-也可以对本地打包产物执行 `npm install ./formcreate-wangeditor-pdf-0.1.0.tgz`。
+也可以对本地打包产物执行 `npm install ./formcreate-wangeditor-pdf-0.1.1.tgz`。
 
 ```ts
 import { createApp } from "vue";
@@ -28,6 +28,10 @@ createApp(App).use(createExperimentReport()).use(router).mount("#app");
 在 `App.vue` 中渲染 `<RouterView />`，访问 `/experiment-report` 进入记录列表。接入现有应用时，可将 `createExperimentReportRoutes()` 返回的路由合并到原有路由，并由应用配置侧栏菜单。若同一应用中挂载多套页面，可分别指定 `basePath` 和 `namePrefix`。
 
 包也导出 `ExperimentFormRecords`、`ExperimentFormDesigner` 和 `ExperimentReportDesigner`。手动注册页面时，可用记录列表的 `formRoute` 和 `reportRoute` 属性配置两个导航按钮。表单业务组件包含二维表格、uPlot 曲线和实验参数，曲线和参数查询使用内置示例数据。
+
+## 查看源码和调试
+
+安装后可在 `node_modules/formcreate-wangeditor-pdf/src/` 查看原始的 Vue、TypeScript 和样式文件。应用继续通过包的公开入口调用编译后的 `dist/`，其中 JavaScript 和 CSS 保留可读格式，JavaScript 附带 source map。宿主应用的生产构建可按自己的配置压缩代码和生成 source map。
 
 ## 数据存储
 

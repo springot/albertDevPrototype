@@ -1,6 +1,6 @@
 {
   "name": "formcreate-wangeditor-pdf",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Vue 3 表单设计、记录管理和 WangEditor 报告打印组件",
   "type": "module",
   "license": "MIT",
@@ -30,8 +30,10 @@
     "./style.css": "./dist/style.css"
   },
   "files": [
+    "src",
     "dist/*.js",
     "dist/*.css",
+    "dist/*.map",
     "dist/types"
   ],
   "scripts": {

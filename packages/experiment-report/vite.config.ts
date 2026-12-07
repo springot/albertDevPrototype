@@ -10,6 +10,9 @@ export default defineConfig({
   publicDir: false,
   plugins: [vue()],
   build: {
+    minify: false,
+    cssMinify: false,
+    sourcemap: true,
     lib: {
       entry: { index: source("./src/index.ts"), runtime: source("./src/runtime.ts") },
       formats: ["es"],
