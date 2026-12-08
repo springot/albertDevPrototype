@@ -9,8 +9,12 @@ export function isReportNode(node) {
   return SlateElement.isElement(node) && node.type === nodeType;
 }
 
+function isReportBlock(node, kind) {
+  return isReportNode(node) && node.block.kind === kind;
+}
+
 export function isReportPage(node) {
-  return isReportNode(node) && node.block.kind === "page";
+  return isReportBlock(node, "page");
 }
 
 function emptyParagraph() {
@@ -30,6 +34,10 @@ export function withoutTrailingEmptyParagraph(html) {
   return html.replace(/<p(?:\s[^>]*)?>(?:<br\s*\/?>)?<\/p>$/, "");
 }
 
+function stripTrailingPlaceholder(html, children) {
+  return isEmptyParagraph(children.at(-1)) ? withoutTrailingEmptyParagraph(html) : html;
+}
+
 export function createReportNode(kind, form) {
   const id = `experiment-report-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   const style = { size: 24, color: "#1f2937", bold: true };
@@ -45,42 +53,50 @@ export function createReportNode(kind, form) {
   return { type: nodeType, block: blocks[kind], children: kind === "page" ? [emptyParagraph()] : [{ text: "" }] };
 }
 
+function restoreSavedPage(node) {
+  // 旧草稿的空白页只有文本子节点，恢复时补成可编辑段落。
+  const children = node.children.filter(SlateElement.isElement);
+  return { ...node, children: children.length ? children : [emptyParagraph()] };
+}
+
 export function restoreReportPages(content) {
   const result = [];
   let body;
   for (const node of content) {
-    if (isReportNode(node) && node.block.kind === "cover") {
+    if (isReportBlock(node, "cover")) {
       result.push(node);
       body = undefined;
-    } else if (isReportPage(node)) {
-      // 旧草稿的空白页只有文本子节点，恢复时补成可编辑段落。
-      const children = node.children.filter(SlateElement.isElement);
-      result.push({ ...node, children: children.length ? children : [emptyParagraph()] });
-      body = undefined;
-    } else if (node !== content.at(-1) || !isEmptyParagraph(node)) {
-      // 把旧草稿中连续的顶层正文节点收进一页，保留原有顺序。
-      if (!body) {
-        body = createReportNode("page");
-        body.children = [];
-        result.push(body);
-      }
-      body.children.push(node);
+      continue;
     }
+    if (isReportPage(node)) {
+      result.push(restoreSavedPage(node));
+      body = undefined;
+      continue;
+    }
+    if (node === content.at(-1) && isEmptyParagraph(node)) continue;
+
+    // 把旧草稿中连续的顶层正文节点收进一页，保留原有顺序。
+    if (!body) {
+      body = createReportNode("page");
+      body.children = [];
+      result.push(body);
+    }
+    body.children.push(node);
   }
   return result;
 }
 
 export function getReportBody(editor) {
-  if (!editor || (editor.isEmpty() && !editor.children.some(isReportNode))) return "";
-  const body = editor.getHtml();
   // 编辑器末尾的占位段落只用于输入，导出时去掉，避免额外分页。
-  return isEmptyParagraph(editor.children.at(-1)) ? withoutTrailingEmptyParagraph(body) : body;
+  return editor && (!editor.isEmpty() || editor.children.some(isReportNode))
+    ? stripTrailingPlaceholder(editor.getHtml(), editor.children)
+    : "";
 }
 
 export async function renderRecordBody(report, captureForm) {
   const content = restoreReportPages(structuredClone(report.content));
-  const forms = Array.from(SlateNode.elements({ children: content }), ([node]) => node).filter(
-    node => isReportNode(node) && node.block.kind === "form"
+  const forms = Array.from(SlateNode.elements({ children: content }), ([node]) => node).filter(node =>
+    isReportBlock(node, "form")
   );
   if (!forms.length) throw new Error("请先在报告配置中加入自定义表单组件并保存");
 
@@ -90,66 +106,66 @@ export async function renderRecordBody(report, captureForm) {
   return getReportBody(createEditor({ content }));
 }
 
+function normalizeReportPage(editor, node, path) {
+  // 空页或以只读组件结尾的页需要可输入的段落。
+  const last = node.children.at(-1);
+  const needsParagraph = !last || isReportNode(last) || SlateText.isText(last);
+  if (needsParagraph) {
+    SlateTransforms.insertNodes(editor, emptyParagraph(), { at: [...path, node.children.length] });
+    if (SlateText.isText(last)) {
+      SlateTransforms.removeNodes(editor, { at: [...path, node.children.length - 1] });
+    }
+  }
+  return needsParagraph;
+}
+
+function normalizeReportRoot(editor) {
+  // 键入正文时也自动包进页面，并清理页面外的空段落。
+  const hasPage = editor.children.some(isReportPage);
+  const index = editor.children.findIndex(child => !isReportPage(child) && !isReportBlock(child, "cover"));
+  let handled = true;
+  if (index === -1 && !hasPage) {
+    SlateTransforms.insertNodes(editor, emptyParagraph(), { at: [editor.children.length] });
+  } else if (index !== -1 && !isEmptyParagraph(editor.children[index])) {
+    SlateTransforms.wrapNodes(editor, createReportNode("page"), { at: [index] });
+  } else if (index !== -1 && hasPage) {
+    SlateTransforms.removeNodes(editor, { at: [index] });
+  } else {
+    handled = false;
+  }
+  return handled;
+}
+
+function withExperimentReport(editor) {
+  const { isVoid, normalizeNode } = editor;
+  editor.isVoid = element => (isReportNode(element) && !isReportPage(element)) || isVoid(element);
+  // 分页整理只应用到启用了 experimentReportPages 的报告编辑器。
+  if (editor.getConfig().EXTEND_CONF?.experimentReportPages) {
+    editor.normalizeNode = entry => {
+      const [node, path] = entry;
+      const handled =
+        (isReportPage(node) && normalizeReportPage(editor, node, path)) || (path.length === 0 && normalizeReportRoot(editor));
+      if (!handled) normalizeNode(entry);
+    };
+  }
+  return editor;
+}
+
 // 首次加载时注册报告节点。Vite 热更新时使用已保存的标记避免重复注册。
 if (!import.meta.hot?.data.experimentReportBlockRegistered) {
   Boot.registerModule({
-    editorPlugin(editor) {
-      const { isVoid, normalizeNode } = editor;
-      editor.isVoid = element => (isReportNode(element) && !isReportPage(element)) || isVoid(element);
-      // 分页整理只应用到启用了 experimentReportPages 的报告编辑器。
-      if (!editor.getConfig().EXTEND_CONF?.experimentReportPages) return editor;
-      editor.normalizeNode = entry => {
-        const [node, path] = entry;
-        if (isReportPage(node)) {
-          // 空页或以只读组件结尾的页需要可输入的段落。
-          const last = node.children.at(-1);
-          if (!last || isReportNode(last) || SlateText.isText(last)) {
-            SlateTransforms.insertNodes(editor, emptyParagraph(), { at: [...path, node.children.length] });
-            if (SlateText.isText(last)) {
-              SlateTransforms.removeNodes(editor, { at: [...path, node.children.length - 1] });
-            }
-            return;
-          }
-        }
-        if (path.length === 0) {
-          // 键入正文时也自动包进页面，并清理页面外的空段落。
-          const hasPage = editor.children.some(isReportPage);
-          const index = editor.children.findIndex(
-            child => !isReportNode(child) || (child.block.kind !== "page" && child.block.kind !== "cover")
-          );
-          if (index !== -1) {
-            if (!isEmptyParagraph(editor.children[index])) {
-              SlateTransforms.wrapNodes(editor, createReportNode("page"), { at: [index] });
-              return;
-            }
-            if (hasPage) {
-              SlateTransforms.removeNodes(editor, { at: [index] });
-              return;
-            }
-          } else if (!hasPage) {
-            SlateTransforms.insertNodes(editor, emptyParagraph(), { at: [editor.children.length] });
-            return;
-          }
-        }
-        normalizeNode(entry);
-      };
-      return editor;
-    },
+    editorPlugin: withExperimentReport,
     renderElems: [
       {
         type: nodeType,
         renderElem({ block }, children) {
-          if (block.kind === "page") {
-            return h(
-              "section.experiment-report-page",
-              { attrs: { "data-report-page": block.id, "data-report-block": block.id, "aria-label": REPORT_BLOCK_NAMES.page } },
-              children ?? []
-            );
-          }
-          return h("div.experiment-report-block", {
-            attrs: { "data-report-block": block.id, "aria-label": REPORT_BLOCK_NAMES[block.kind] },
-            props: { contentEditable: false, innerHTML: renderReportBlock(block, true) }
-          });
+          const attrs = { "data-report-block": block.id, "aria-label": REPORT_BLOCK_NAMES[block.kind] };
+          return block.kind === "page"
+            ? h("section.experiment-report-page", { attrs: { "data-report-page": block.id, ...attrs } }, children ?? [])
+            : h("div.experiment-report-block", {
+                attrs,
+                props: { contentEditable: false, innerHTML: renderReportBlock(block, true) }
+              });
         }
       }
     ],
@@ -158,8 +174,7 @@ if (!import.meta.hot?.data.experimentReportBlockRegistered) {
       {
         type: nodeType,
         elemToHtml(node, childrenHtml) {
-          const content = isEmptyParagraph(node.children.at(-1)) ? withoutTrailingEmptyParagraph(childrenHtml) : childrenHtml;
-          return renderReportBlock(node.block, false, content);
+          return renderReportBlock(node.block, false, stripTrailingPlaceholder(childrenHtml, node.children));
         }
       }
     ]
