@@ -93,7 +93,9 @@ async function openPreview(id: string, name: string) {
     if (!report) throw new Error("请先完成报告配置并保存");
     const snapshot = formSnapshot.value;
     if (!snapshot) throw new Error("报告表单尚未加载");
-    const body = await renderRecordBody(report, () => snapshot.capture(record.definition, record.values));
+    const body = await renderRecordBody(report, () =>
+      snapshot.capture(record.definition, record.values, { loadAsyncFields: true })
+    );
     if (previewOpen.value) previewHtml.value = renderReportDocument(body, report.elements, name);
   } catch (error) {
     if (previewOpen.value) previewError.value = error instanceof Error ? error.message : "生成报告预览失败";
