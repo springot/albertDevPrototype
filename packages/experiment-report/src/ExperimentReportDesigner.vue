@@ -432,7 +432,7 @@ function insertionIndex(current, children, y) {
 }
 
 async function importForm() {
-  // 模板设计使用表单配置及默认值，记录的数据在按记录预览时才填入。
+  // 模板设计使用表单配置、默认值以及曲线默认示例图，记录数据在按记录预览时直接替换。
   const definition = (await dataSource.loadForm())?.definition;
   if (!definition?.rules.length) throw new Error("请先在自定义表单配置页保存表单");
   return formSnapshot.value.capture(definition);

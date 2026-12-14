@@ -18,7 +18,9 @@
             <Input v-model:value="code" aria-label="表单编码" />
           </Form.Item>
         </Form>
-        <FormCreate v-model:api="api" :rule="form.rules" :option="form.options" />
+        <div ref="formRoot">
+          <FormCreate v-model:api="api" :rule="form.rules" :option="form.options" />
+        </div>
       </template>
       <p v-else-if="error" role="alert">{{ error }}</p>
     </Spin>
@@ -35,6 +37,7 @@
 import { Button, Drawer, Form, Input, message, Space, Spin } from "ant-design-vue";
 import { ref, shallowRef, watch } from "vue";
 import { useBusinessFormRenderer } from "../form/experimentFormRuntime";
+import { snapshotForm } from "../report/experimentFormMarkup.js";
 import { useExperimentReportDataSource } from "../runtime";
 
 const open = defineModel("open", { type: Boolean, required: true });
@@ -42,6 +45,7 @@ const emit = defineEmits(["saved"]);
 const dataSource = useExperimentReportDataSource();
 const renderer = useBusinessFormRenderer();
 const FormCreate = renderer.$form();
+const formRoot = ref();
 const api = shallowRef();
 const form = shallowRef();
 const name = ref("");
@@ -85,10 +89,12 @@ async function save() {
   try {
     const valid = await formApi.validate().catch(() => false);
     if (!valid) return message.warning("请检查表单中的填写项");
-    // 提交填写时的表单版本，服务端会把对应的表单定义和字段值一起保存。
+    // 提交时直接截取当前已渲染表单的静态快照，与版本和字段值一起保存。
+    const snapshotHtml = formRoot.value ? snapshotForm(formRoot.value) : "";
     const record = await dataSource.createRecord({
       revision: form.value.revision,
       values: formApi.formData(),
+      snapshotHtml,
       name: name.value.trim(),
       code: code.value.trim()
     });

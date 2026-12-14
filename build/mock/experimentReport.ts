@@ -142,7 +142,8 @@ function readRecordInput(value: unknown): FormRecordInput {
   if (typeof entry.revision !== "string" || !isRecord(entry.values)) {
     throw new RequestError(400, "实验表单填写数据格式不正确");
   }
-  return { name, code, revision: entry.revision, values: entry.values };
+  const snapshotHtml = typeof entry.snapshotHtml === "string" ? cleanHtml(entry.snapshotHtml) : undefined;
+  return { name, code, revision: entry.revision, values: entry.values, snapshotHtml };
 }
 
 function revisionOf(definition: FormDefinition) {

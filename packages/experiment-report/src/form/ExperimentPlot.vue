@@ -10,8 +10,7 @@ import { onBeforeUnmount, ref, watch } from "vue";
 import { EXPERIMENT_TIME_FORMAT, type ExperimentCurveValue } from "./experimentFormModel";
 import "uplot/dist/uPlot.min.css";
 
-const props = defineProps<{ value: ExperimentCurveValue; staticView?: boolean }>();
-const emit = defineEmits<{ drawn: [value: ExperimentCurveValue] }>();
+const props = defineProps<{ value: ExperimentCurveValue }>();
 const plotRoot = ref<HTMLDivElement>();
 const height = 240;
 let chart: uPlot | undefined;
@@ -19,17 +18,15 @@ let chart: uPlot | undefined;
 function render() {
   chart?.destroy();
   if (!plotRoot.value) return;
-  const value = props.value;
-  const { data, options } = value;
+  const { data, options } = props.value;
   chart = new uPlot(
     {
       ...options,
       width: Math.max(plotRoot.value.clientWidth, 280),
       height,
-      cursor: { show: !props.staticView },
-      select: { show: !props.staticView, left: 0, top: 0, width: 0, height: 0 },
+      cursor: { show: true },
+      select: { show: true, left: 0, top: 0, width: 0, height: 0 },
       legend: { live: false },
-      hooks: { draw: [() => emit("drawn", value)] },
       axes: [
         {
           space: 80,
@@ -53,7 +50,7 @@ function render() {
   );
 }
 
-watch([plotRoot, () => props.value, () => props.staticView], render, { flush: "post" });
+watch([plotRoot, () => props.value], render, { flush: "post" });
 useResizeObserver(plotRoot, ([entry]) => {
   chart?.setSize({ width: Math.max(Math.floor(entry.contentRect.width), 280), height });
 });

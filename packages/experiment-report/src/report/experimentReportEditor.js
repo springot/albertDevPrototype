@@ -93,17 +93,22 @@ export function getReportBody(editor) {
     : "";
 }
 
-export async function renderRecordBody(report, captureForm) {
-  const content = restoreReportPages(structuredClone(report.content));
-  const forms = Array.from(SlateNode.elements({ children: content }), ([node]) => node).filter(node =>
+export function replaceFormBlockHtml(content, snapshotHtml, { requireForm = false } = {}) {
+  const cloned = restoreReportPages(structuredClone(content));
+  const forms = Array.from(SlateNode.elements({ children: cloned }), ([node]) => node).filter(node =>
     isReportBlock(node, "form")
   );
-  if (!forms.length) throw new Error("请先在报告配置中加入自定义表单组件并保存");
+  if (requireForm && !forms.length) throw new Error("请先在报告配置中加入自定义表单组件并保存");
 
-  // 沿用模板的页面和排版，只在本次预览中用所选记录生成的快照替换表单块。
-  const { html } = await captureForm();
-  for (const node of forms) node.block = { ...node.block, html };
-  return getReportBody(createEditor({ content }));
+  // 沿用模板的页面和排版，直接用已保存的表单快照替换所有表单块。
+  if (snapshotHtml) {
+    for (const node of forms) node.block = { ...node.block, html: snapshotHtml };
+  }
+  return getReportBody(createEditor({ content: cloned }));
+}
+
+export function renderRecordBody(report, snapshotHtml) {
+  return replaceFormBlockHtml(report.content, snapshotHtml, { requireForm: true });
 }
 
 function normalizeReportPage(editor, node, path) {

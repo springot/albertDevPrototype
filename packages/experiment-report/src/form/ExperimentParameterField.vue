@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Form.ItemRest v-if="!reportSnapshot">
+    <Form.ItemRest>
       <div class="experiment-query-controls">
         <ExperimentUnitSelect v-model:plant-id="plantId" v-model:unit-id="unitId" :disabled="disabled" />
         <Button type="primary" :disabled="disabled" @click="search">查询参数</Button>
@@ -18,20 +18,18 @@
         bordered
       />
     </template>
-    <p v-else-if="reportSnapshot">未查询实验参数</p>
   </div>
 </template>
 
 <script setup lang="ts">
 import { Button, Form, Table } from "ant-design-vue";
-import { inject, ref, watch } from "vue";
+import { ref, watch } from "vue";
 import ExperimentUnitSelect from "./ExperimentUnitSelect.vue";
-import { experimentReportSnapshotKey, type ExperimentParameterValue } from "./experimentFormModel";
+import type { ExperimentParameterValue } from "./experimentFormModel";
 import { experimentUnitLabel, queryExperimentParameters } from "./experimentSampleData";
 
 defineProps<{ disabled?: boolean }>();
 const modelValue = defineModel<ExperimentParameterValue | null>();
-const reportSnapshot = inject(experimentReportSnapshotKey, false);
 const plantId = ref("");
 const unitId = ref("");
 const error = ref("");

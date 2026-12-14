@@ -87,6 +87,7 @@ export function createBrowserExperimentReportDataSource(databaseName = "formcrea
     },
     async createRecord(entry) {
       const values = cloneJson(entry.values);
+      const snapshotHtml = typeof entry.snapshotHtml === "string" ? entry.snapshotHtml : undefined;
       const name = entry.name.trim();
       const code = entry.code.trim();
       if (!name || !code) throw new Error("请填写表单名称和表单编码");
@@ -100,6 +101,7 @@ export function createBrowserExperimentReportDataSource(databaseName = "formcrea
           name,
           code,
           values,
+          snapshotHtml,
           revision: entry.revision,
           savedAt: new Date().toISOString(),
           definition: current.definition

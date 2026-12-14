@@ -5,6 +5,8 @@ import ExperimentReportDesigner from "./ExperimentReportDesigner.vue";
 import "./panel.css";
 
 export { ExperimentFormDesigner, ExperimentFormRecords, ExperimentReportDesigner };
+export { renderFlyingSaucerDocument, renderReportDocument } from "./report/experimentPrintDocument.js";
+export { renderRecordBody } from "./report/experimentReportEditor.js";
 export {
   createBrowserExperimentReportDataSource,
   createExperimentReport,

@@ -75,7 +75,13 @@ function renderNode(node) {
   if (node.nodeType === Node.TEXT_NODE) return escapeHtml(node.textContent ?? "");
   if (!(node instanceof HTMLElement) || node.hidden || node.style.display === "none") return "";
   if (node.matches("script, style, iframe, template, colgroup, button:not(.ant-switch), .ant-select-selection-search")) return "";
-  if (node.matches(".ant-form-item-extra, .ant-form-item-explain, [aria-hidden='true']")) return "";
+  if (
+    node.matches(
+      ".ant-form-item-extra, .ant-form-item-explain, .experiment-query-controls, .u-over, .u-under, [aria-hidden='true']"
+    )
+  ) {
+    return "";
+  }
 
   const staticMarkup = renderStaticElement(node);
   if (staticMarkup !== null) return staticMarkup;

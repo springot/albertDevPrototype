@@ -54,6 +54,12 @@ export function queryExperimentCurve(query: ExperimentCurveQuery): ExperimentCur
   };
 }
 
+export function createDefaultExperimentCurveValue(): ExperimentCurveValue {
+  const end = Math.floor(Date.now() / 1000);
+  const start = end - 24 * 3600;
+  return queryExperimentCurve({ plantId: plants[0].value, unitId: plants[0].units[0].value, start, end })!;
+}
+
 export function queryExperimentParameters(query: ExperimentUnitQuery): ExperimentParameterValue | undefined {
   const unit = findUnit(query);
   if (!unit) return;

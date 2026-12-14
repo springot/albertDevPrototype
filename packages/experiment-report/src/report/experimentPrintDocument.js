@@ -124,3 +124,101 @@ th { background: #eef2f7; }
 ${watermarkText ? `<div class="experiment-print-watermark experiment-report-watermark" style="${watermarkStyle}">${watermarkText}</div>` : ""}
 <main>${template.innerHTML}</main></body></html>`;
 }
+
+function safeAlign(value, fallback = "left") {
+  return value === "left" || value === "center" || value === "right" ? value : fallback;
+}
+
+// 把 WangEditor 和 snapshotForm 产出的 HTML5 片段转为 Flying Saucer 可直接解析的严格 XHTML。
+function toXhtmlFragment(html) {
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html");
+  const root = doc.body.firstElementChild;
+  if (!root) return "";
+
+  // 给最后一个分页容器打标记，避免 page-break-after: always 在 PDF 末尾多出空白页。
+  const pages = Array.from(root.children).filter(el => el.matches(".experiment-report-cover, .experiment-report-page"));
+  pages.at(-1)?.classList.add("experiment-report-last-page");
+
+  const serializer = new XMLSerializer();
+  return Array.from(root.childNodes, node => serializer.serializeToString(node))
+    .join("")
+    .replace(/\sxmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, "")
+    .replace(/&nbsp;/g, "&#160;")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+}
+
+// 生成可直接交给 Java flying-saucer-pdf（ITextRenderer.setDocumentFromString）的严格 XHTML + CSS 2.1 文档。
+export function renderFlyingSaucerDocument(body, elements, title, fontFamily = "Noto Sans SC") {
+  const { header, footer, background } = elements;
+  const paper = background.enabled ? reportColor(background.color, "#ffffff") : "#ffffff";
+  const top = header.enabled ? 24 : 17;
+  const bottom = footer.enabled ? 24 : 17;
+  const xhtmlBody = toXhtmlFragment(body);
+
+  const headerNode =
+    header.enabled && header.text
+      ? `<div class="experiment-fs-header" style="font-size:${reportNumber(header.size, 8, 48, 12)}px;text-align:${safeAlign(header.align, "left")};">${escapeHtml(header.text)}</div>`
+      : "";
+  const footerNode =
+    footer.enabled && footer.text
+      ? `<div class="experiment-fs-footer" style="font-size:${reportNumber(footer.size, 8, 48, 12)}px;text-align:${safeAlign(footer.align, "center")};">${escapeHtml(footer.text)}</div>`
+      : "";
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>${escapeHtml(title)}</title>
+<style type="text/css">
+/*<![CDATA[*/
+@page {
+  size: A4;
+  margin: ${top}mm 17mm ${bottom}mm 17mm;
+  background-color: ${paper};
+  ${headerNode ? "@top-center { content: element(report-header); width: 100%; }" : ""}
+  ${footerNode ? "@bottom-center { content: element(report-footer); width: 100%; }" : ""}
+}
+* { box-sizing: border-box; }
+main, section { display: block; }
+body {
+  margin: 0;
+  color: #1f2937;
+  font-family: "${escapeHtml(fontFamily)}", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  word-wrap: break-word;
+  word-break: break-all;
+}
+.experiment-fs-header { position: running(report-header); width: 100%; color: #526174; }
+.experiment-fs-footer { position: running(report-footer); width: 100%; color: #526174; }
+p { margin: 0 0 10px 0; }
+h1, h2, h3 { line-height: 1.35; page-break-after: avoid; }
+img { max-width: 100%; height: auto; }
+pre { white-space: pre-wrap; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #c4ccd8; padding: 4px 6px; text-align: left; word-wrap: break-word; }
+th { background-color: #eef2f7; }
+.experiment-report-cover, .experiment-report-page { page-break-after: always; }
+.experiment-report-last-page { page-break-after: auto; }
+.experiment-report-cover { padding: 48mm 10mm 24mm 10mm; text-align: center; page-break-inside: avoid; }
+.experiment-report-cover h1 { font-size: 34px; margin: 0 0 24mm 0; }
+.experiment-report-cover dl { display: table; margin: 0 auto; text-align: left; }
+.experiment-report-cover dl div { display: table-row; }
+.experiment-report-cover dt { display: table-cell; padding: 4px 12px 4px 0; min-width: 3em; color: #526174; }
+.experiment-report-cover dd { display: table-cell; padding: 4px 0; margin: 0; }
+.experiment-report-heading { margin: 16px 0 9px 0; }
+.experiment-report-paragraph { margin-bottom: 14px; }
+.experiment-report-divider { margin: 20px 0; border: 0; border-top: 1px solid #a9b6c8; }
+.experiment-report-form-snapshot { margin: 12px 0; }
+.experiment-report-uplot-image { display: block; margin: 10px 0; page-break-inside: avoid; }
+.experiment-report-form-row { margin-bottom: 7px; }
+.experiment-report-field-label { display: inline-block; min-width: 7em; padding-right: 9px; color: #46566b; }
+.experiment-report-field-value { white-space: pre-wrap; word-wrap: break-word; }
+/*]]>*/
+</style>
+</head>
+<body>${headerNode}${footerNode}<main>${xhtmlBody}</main></body>
+</html>`;
+}
