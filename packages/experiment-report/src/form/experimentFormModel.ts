@@ -1,12 +1,7 @@
-import type { InjectionKey } from "vue";
-
 export const MAX_TABLE_ITEMS = 99;
 export const DEFAULT_ROW_HEIGHT = 40;
 export const EXPERIMENT_TIME_FORMAT = "YYYY-MM-DD HH:mm:ss";
 export const experimentReportSnapshotKey = Symbol("experimentReportSnapshot");
-
-export type SnapshotTask = (signal: AbortSignal) => Promise<void>;
-export const experimentReportSnapshotTaskKey: InjectionKey<(task: SnapshotTask) => void> = Symbol("experimentReportSnapshotTask");
 
 export interface TableRow {
   id: string;
@@ -68,6 +63,7 @@ export interface ExperimentCurveValue {
     scales: { x: { time: boolean } };
     series: [{}, ...{ label: string; stroke: string; width: number }[]];
   };
+  imageUrl?: string;
 }
 
 export interface ExperimentParameterValue {

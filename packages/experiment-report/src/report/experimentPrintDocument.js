@@ -70,7 +70,7 @@ export function renderReportDocument(body, elements, title) {
   }
 
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: https: http:; base-uri 'none'; form-action 'none'">
 <title>${escapeHtml(title)}</title><style>
 @page { size: A4; margin: ${top}mm 17mm ${bottom}mm; background: ${paper};
   ${marginText("top", header)}${marginText("bottom", footer)}

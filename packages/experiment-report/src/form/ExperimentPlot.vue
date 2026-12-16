@@ -11,7 +11,7 @@ import { EXPERIMENT_TIME_FORMAT, type ExperimentCurveValue } from "./experimentF
 import "uplot/dist/uPlot.min.css";
 
 const props = defineProps<{ value: ExperimentCurveValue; staticView?: boolean }>();
-const emit = defineEmits<{ drawn: [value: ExperimentCurveValue] }>();
+const emit = defineEmits<{ ready: [value: ExperimentCurveValue] }>();
 const plotRoot = ref<HTMLDivElement>();
 const height = 240;
 let chart: uPlot | undefined;
@@ -29,7 +29,7 @@ function render() {
       cursor: { show: !props.staticView },
       select: { show: !props.staticView, left: 0, top: 0, width: 0, height: 0 },
       legend: { live: false },
-      hooks: { draw: [() => emit("drawn", value)] },
+      hooks: { ready: [() => emit("ready", value)] },
       axes: [
         {
           space: 80,
@@ -53,7 +53,8 @@ function render() {
   );
 }
 
-watch([plotRoot, () => props.value, () => props.staticView], render, { flush: "post" });
+// 仅在数据、配置或静态视图变化时重建图表，避免回写 imageUrl 导致重复渲染。
+watch([plotRoot, () => props.value.data, () => props.value.options, () => props.staticView], render, { flush: "post" });
 useResizeObserver(plotRoot, ([entry]) => {
   chart?.setSize({ width: Math.max(Math.floor(entry.contentRect.width), 280), height });
 });

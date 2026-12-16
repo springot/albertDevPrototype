@@ -14,15 +14,22 @@
             :disabled="disabled"
           />
         </label>
-        <Button type="primary" :disabled="disabled" @click="search">查询曲线</Button>
+        <Button type="primary" :loading="uploading" :disabled="disabled" @click="search">查询曲线</Button>
       </div>
     </Form.ItemRest>
     <p v-if="error" class="experiment-query-error" role="alert">{{ error }}</p>
-    <template v-if="plotValue">
-      <p>{{ experimentUnitLabel(plotValue.query) }} · {{ periodLabel }}</p>
-      <ExperimentPlot :value="plotValue" :static-view="reportSnapshot" @drawn="onPlotDrawn" />
+    <template v-if="reportSnapshot">
+      <img v-if="modelValue?.imageUrl" class="experiment-report-uplot-image" alt="uPlot 曲线图" :src="modelValue.imageUrl" />
+      <template v-else-if="modelValue">
+        <p>{{ experimentUnitLabel(modelValue.query) }} · {{ periodLabel }}</p>
+        <ExperimentPlot :value="modelValue" static-view />
+      </template>
+      <p v-else>未查询曲线数据</p>
     </template>
-    <p v-else-if="reportSnapshot">未查询曲线数据</p>
+    <div v-else-if="modelValue" ref="captureAreaRef" class="experiment-curve-capture">
+      <p>{{ experimentUnitLabel(modelValue.query) }} · {{ periodLabel }}</p>
+      <ExperimentPlot :value="modelValue" @ready="onPlotReady" />
+    </div>
   </div>
 </template>
 
@@ -30,127 +37,126 @@
 import { Button, DatePicker, Form } from "ant-design-vue";
 import zhCN from "ant-design-vue/es/locale/zh_CN";
 import dayjs, { type Dayjs } from "dayjs";
-import { computed, inject, ref, shallowRef, watch } from "vue";
+import { toBlob } from "html-to-image";
+import { computed, inject, nextTick, ref, shallowRef, watch } from "vue";
 import ExperimentPlot from "./ExperimentPlot.vue";
 import ExperimentUnitSelect from "./ExperimentUnitSelect.vue";
-import {
-  EXPERIMENT_TIME_FORMAT,
-  experimentReportSnapshotKey,
-  experimentReportSnapshotTaskKey,
-  type ExperimentCurveValue
-} from "./experimentFormModel";
+import { EXPERIMENT_TIME_FORMAT, experimentReportSnapshotKey, type ExperimentCurveValue } from "./experimentFormModel";
 import { experimentUnitLabel, queryExperimentCurve } from "./experimentSampleData";
 
-type CurveFieldValue = Pick<ExperimentCurveValue, "query"> & Partial<ExperimentCurveValue>;
-type CurveSnapshotTask = {
-  signal: AbortSignal;
-  resolve: () => void;
-  reject: (reason: unknown) => void;
-};
-
 defineProps<{ disabled?: boolean }>();
-const modelValue = defineModel<CurveFieldValue | null>();
+const modelValue = defineModel<ExperimentCurveValue | null>();
 const reportSnapshot = inject(experimentReportSnapshotKey, false);
-const registerTask = inject(experimentReportSnapshotTaskKey, null);
-const snapshotTask = shallowRef<CurveSnapshotTask>();
-const snapshotCurve = shallowRef<ExperimentCurveValue>();
+const captureAreaRef = ref<HTMLElement>();
 const plantId = ref("");
 const unitId = ref("");
 const now = dayjs().millisecond(0);
 const range = shallowRef<[Dayjs, Dayjs] | undefined>([now.subtract(1, "day"), now]);
 const error = ref("");
-
-function hasCurveData(value: CurveFieldValue | null | undefined): value is ExperimentCurveValue {
-  return Boolean(value?.data?.[0]?.length && value.options);
-}
-
-const plotValue = computed(() => {
-  const value = snapshotCurve.value ?? modelValue.value;
-  return hasCurveData(value) ? value : undefined;
-});
-
-registerTask?.(
-  signal =>
-    new Promise<void>((resolve, reject) => {
-      if (signal.aborted) throw signal.reason;
-      const onAbort = () => reject(signal.reason);
-      signal.addEventListener("abort", onAbort, { once: true });
-      // 快照启动任务后，由监听回调读取已回填的 modelValue。
-      snapshotTask.value = {
-        signal,
-        resolve() {
-          signal.removeEventListener("abort", onAbort);
-          resolve();
-        },
-        reject(reason) {
-          signal.removeEventListener("abort", onAbort);
-          reject(reason);
-        }
-      };
-    })
-);
-
-function onPlotDrawn(value: ExperimentCurveValue) {
-  if (value === snapshotCurve.value) snapshotTask.value?.resolve();
-}
+const uploading = ref(false);
+let captureToken = 0;
+let pendingCaptureToken = 0;
 
 watch(
-  [modelValue, snapshotTask],
-  async ([value, task], _previous, onCleanup) => {
-    snapshotCurve.value = undefined;
-    const query = value?.query;
-    if (query) {
-      plantId.value = query.plantId;
-      unitId.value = query.unitId;
-      range.value = [dayjs.unix(query.start), dayjs.unix(query.end)];
-    }
-    if (!query || hasCurveData(value) || (reportSnapshot && !task)) {
-      task?.resolve();
-      return;
-    }
-
-    let active = true;
-    onCleanup(() => (active = false));
-    try {
-      const result = await queryExperimentCurve(query);
-      if (active && !task?.signal.aborted) applyCurveResult(result, task);
-    } catch (cause) {
-      if (active && !task?.signal.aborted) {
-        if (task) task.reject(cause);
-        else error.value = cause instanceof Error ? cause.message : "查询曲线失败";
-      }
-    }
+  modelValue,
+  value => {
+    if (!value) return;
+    const query = value.query;
+    plantId.value = query.plantId;
+    unitId.value = query.unitId;
+    range.value = [dayjs.unix(query.start), dayjs.unix(query.end)];
   },
   { immediate: true }
 );
-
-function applyCurveResult(result: ExperimentCurveValue | undefined, task: CurveSnapshotTask | undefined) {
-  if (!hasCurveData(result)) {
-    if (task) task.resolve();
-    else error.value = "未查询到曲线数据";
-  } else if (task) {
-    snapshotCurve.value = result;
-  } else {
-    modelValue.value = result;
-  }
-}
-
 const formatTime = (value: number) => dayjs.unix(value).format(EXPERIMENT_TIME_FORMAT);
 const periodLabel = computed(() => {
   const query = modelValue.value?.query;
   return query ? `${formatTime(query.start)} 至 ${formatTime(query.end)}` : "";
 });
 
+async function captureDomToFile(targetEl: HTMLElement, filename = "uplot-chart.png"): Promise<File | null> {
+  const blob = await toBlob(targetEl, {
+    backgroundColor: "#ffffff",
+    pixelRatio: 2,
+    skipFonts: true,
+    filter: node => {
+      if (node instanceof HTMLElement) {
+        return (
+          !node.classList.contains("u-over") &&
+          !node.classList.contains("u-under") &&
+          !node.classList.contains("restore-zoom-button") &&
+          !node.classList.contains("uplot-tooltip")
+        );
+      }
+      return true;
+    }
+  });
+  return blob ? new File([blob], filename, { type: "image/png" }) : null;
+}
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.onerror = () => reject(reader.error ?? new Error("读取曲线截图失败"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadChartFile(file: File): Promise<string> {
+  // 接入真实 OSS 上传接口时替换为 FormData 上传并返回服务端图片 URL：
+  // const formData = new FormData();
+  // formData.append("file", file);
+  // const { url } = await uploadApi(formData);
+  // return url;
+  return fileToDataUrl(file);
+}
+
+async function handleUploadChart(token: number) {
+  if (!captureAreaRef.value || token !== captureToken) return;
+  uploading.value = true;
+  try {
+    const file = await captureDomToFile(captureAreaRef.value, `uplot-${Date.now()}.png`);
+    if (!file || token !== captureToken) return;
+    const imageUrl = await uploadChartFile(file);
+    if (token !== captureToken || !modelValue.value) return;
+    modelValue.value = { ...modelValue.value, imageUrl };
+  } catch (cause) {
+    if (token === captureToken) {
+      error.value = cause instanceof Error ? cause.message : "生成曲线截图失败";
+    }
+  } finally {
+    if (token === captureToken) uploading.value = false;
+  }
+}
+
+function onPlotReady() {
+  if (reportSnapshot || !pendingCaptureToken || pendingCaptureToken !== captureToken) return;
+  const token = pendingCaptureToken;
+  pendingCaptureToken = 0;
+  nextTick(() => {
+    requestAnimationFrame(() => {
+      void handleUploadChart(token);
+    });
+  });
+}
+
 function search() {
   error.value = "";
-  const [start, end] = range.value ?? [];
   if (!plantId.value || !unitId.value) {
     error.value = "请选择电厂和机组";
-  } else if (!start || !end || start.unix() >= end.unix()) {
-    error.value = "请选择有效的时间范围，结束时间须晚于开始时间";
-  } else {
-    modelValue.value = { query: { plantId: plantId.value, unitId: unitId.value, start: start.unix(), end: end.unix() } };
+    return;
   }
+  const [start, end] = range.value ?? [];
+  const value =
+    start && end && queryExperimentCurve({ plantId: plantId.value, unitId: unitId.value, start: start.unix(), end: end.unix() });
+  if (!value) {
+    error.value = "请选择有效的时间范围，结束时间须晚于开始时间";
+    return;
+  }
+  captureToken += 1;
+  pendingCaptureToken = captureToken;
+  modelValue.value = value;
 }
 </script>
 

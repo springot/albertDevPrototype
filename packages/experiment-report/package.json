@@ -54,6 +54,7 @@
     "ant-design-vue": "^4.2.6",
     "dayjs": "^1.11.11",
     "dompurify": "^3.5.1",
+    "html-to-image": "^1.11.13",
     "snabbdom": "3.6.3",
     "uplot": "^1.6.32"
   },

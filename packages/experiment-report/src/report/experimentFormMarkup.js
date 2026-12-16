@@ -61,9 +61,11 @@ function renderStaticElement(node) {
   }
   if (node instanceof HTMLImageElement) {
     const src = node.getAttribute("src") ?? "";
-    return /^data:image\/(png|jpeg|gif|webp);base64,[a-z0-9+/=]+$/i.test(src)
-      ? `<img alt="${escapeHtml(node.alt)}" src="${src}">`
-      : escapeHtml(node.alt);
+    const isSafeDataImage = /^data:image\/(png|jpeg|gif|webp);base64,[a-z0-9+/=]+$/i.test(src);
+    const isSafeHttpImage = /^https?:\/\/[^\s"'<>]+$/i.test(src);
+    if (!isSafeDataImage && !isSafeHttpImage) return escapeHtml(node.alt);
+    const classAttr = node.classList.contains("experiment-report-uplot-image") ? ' class="experiment-report-uplot-image"' : "";
+    return `<img${classAttr} alt="${escapeHtml(node.alt)}" src="${isSafeDataImage ? src : escapeHtml(src)}">`;
   }
   if (node.matches(".ant-form-item-label")) {
     return `<span class="experiment-report-field-label">${escapeHtml(node.textContent?.trim() ?? "")}</span>`;
