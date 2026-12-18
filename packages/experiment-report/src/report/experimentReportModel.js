@@ -4,8 +4,13 @@ export const REPORT_BLOCK_NAMES = {
   paragraph: "正文段落",
   page: "页面",
   divider: "分隔线",
-  form: "自定义表单"
+  form: "自定义表单",
+  approvalNodes: "审批节点",
+  approval: "报告批准",
+  frame: "报告底框"
 };
+
+export const DEFAULT_APPROVAL_NODE_LABELS = ["编写", "校核", "审定", "会签"];
 
 export const REPORT_ELEMENT_NAMES = {
   header: "页眉",

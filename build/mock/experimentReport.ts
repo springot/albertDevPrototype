@@ -111,12 +111,17 @@ function cleanContent(content: unknown[], depth = 0): unknown[] {
         author: text(block.author),
         date: text(block.date),
         text: text(block.text),
+        tip: text(block.tip),
+        approverLabel: text(block.approverLabel),
+        dateLabel: text(block.dateLabel),
+        height: number(block.height, 40, 1200, kind === "approval" ? 100 : 160),
         color: reportColor(text(block.color)),
         size: number(block.size, 10, 72, 16),
         bold: block.bold === true
       };
       if (kind === "form") safeBlock.html = cleanHtml(text(block.html));
-      const children = kind === "page" && Array.isArray(node.children) ? cleanContent(node.children, depth + 1) : [{ text: "" }];
+      const isContainer = kind === "page" || kind === "frame";
+      const children = isContainer && Array.isArray(node.children) ? cleanContent(node.children, depth + 1) : [{ text: "" }];
       return { type: "experiment-report-block", block: safeBlock, children };
     }
     if (typeof node.text === "string") return node;
@@ -238,6 +243,30 @@ export function experimentReportLocalPlugin(): Plugin {
               return sendJson(res, { record });
             }
             if (resource === "draft") return sendJson(res, { report: await readFileJson(reportPath) });
+            if (resource === "approval") {
+              const id = url.searchParams.get("id") ?? "";
+              if (id && !recordIdPattern.test(id)) throw new RequestError(400, "实验表单记录参数不正确");
+              return sendJson(res, {
+                approvalNodes: [
+                  {
+                    label: "编写",
+                    entries: [
+                      { name: "王肖", date: "2026-11-12 12:00:02" },
+                      { name: "赵六", date: "2026-11-12 14:15:30" }
+                    ]
+                  },
+                  { label: "校核", entries: [{ name: "张三", date: "2026-11-12 12:00:02" }] },
+                  { label: "审定", entries: [{ name: "李四", date: "2026-11-12 12:00:02" }] },
+                  { label: "会签", entries: [] },
+                  { label: "复核", entries: [{ name: "周七", date: "2026-11-13 09:30:00" }] },
+                  { label: "批准", entries: [{ name: "王五", date: "2026-12-01 13:42:56" }] }
+                ],
+                approvals: [
+                  { approver: "李四", date: "2026-12-01 12:22:01" },
+                  { approver: "王五", date: "2026-12-01 13:42:56" }
+                ]
+              });
+            }
           }
           if (req.method !== "POST" || !["definition", "records", "draft"].includes(resource)) {
             throw new RequestError(405, "实验报告接口不支持此请求");

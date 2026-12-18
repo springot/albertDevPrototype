@@ -7,6 +7,26 @@ import type {
 } from "./form/experimentFormModel.js";
 import type { createReportElements } from "./report/experimentReportModel.js";
 
+export interface ApprovalNodeEntry {
+  name: string;
+  date: string;
+}
+
+export interface ApprovalNodeItem {
+  label: string;
+  entries: ApprovalNodeEntry[];
+}
+
+export interface ReportApprovalItem {
+  approver: string;
+  date: string;
+}
+
+export interface RecordApprovalData {
+  approvalNodes: ApprovalNodeItem[];
+  approvals: ReportApprovalItem[];
+}
+
 export type ExperimentReportDraft = {
   content: unknown[];
   elements: ReturnType<typeof createReportElements>;
@@ -20,6 +40,7 @@ export interface ExperimentReportDataSource {
   createRecord(entry: FormRecordInput): Promise<FormRecordSummary>;
   loadReport(): Promise<ExperimentReportDraft | null>;
   saveReport(report: ExperimentReportDraft): Promise<void>;
+  getRecordApproval?(id: string): Promise<RecordApprovalData>;
 }
 
 export function createHttpExperimentReportDataSource(baseUrl: string): ExperimentReportDataSource {
@@ -50,6 +71,7 @@ export function createHttpExperimentReportDataSource(baseUrl: string): Experimen
     loadReport: async () => (await request<{ report: ExperimentReportDraft | null }>("draft")).report,
     async saveReport(report) {
       await request("draft", report);
-    }
+    },
+    getRecordApproval: async id => await request<RecordApprovalData>(`approval?id=${encodeURIComponent(id)}`)
   };
 }

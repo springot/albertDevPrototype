@@ -13,6 +13,7 @@
     />
     <template #footer>
       <p v-if="printError" class="experiment-print-error" role="alert">{{ printError }}</p>
+      <Button v-if="showSave && html && !error" :disabled="!ready || loading" @click="emit('save')">保存</Button>
       <Button v-if="html && !error" type="primary" :disabled="!ready || loading" @click="print">打印 / 另存为 PDF</Button>
     </template>
   </Modal>
@@ -23,7 +24,8 @@ import { Alert, Button, Modal, Spin } from "ant-design-vue";
 import { ref, watch } from "vue";
 
 const open = defineModel<boolean>("open", { required: true });
-const props = defineProps<{ title: string; html: string; loading?: boolean; error?: string }>();
+const props = defineProps<{ title: string; html: string; loading?: boolean; error?: string; showSave?: boolean }>();
+const emit = defineEmits<{ save: [] }>();
 const frame = ref<HTMLIFrameElement>();
 const ready = ref(false);
 const printError = ref("");

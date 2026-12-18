@@ -127,7 +127,9 @@
   border-radius: 4px;
 }
 .experiment-report-editor-content .experiment-report-block:hover,
-.experiment-report-editor-content :is(.experiment-report-block, .experiment-report-page).experiment-report-block-active {
+.experiment-report-editor-content .experiment-report-frame:hover,
+.experiment-report-editor-content
+  :is(.experiment-report-block, .experiment-report-page, .experiment-report-frame).experiment-report-block-active {
   border-color: #409eff;
 }
 .experiment-report-editor-content .experiment-report-cover {
@@ -190,6 +192,62 @@
 .experiment-report-form-snapshot table {
   width: 100%;
   table-layout: fixed;
+}
+.experiment-report-block-caption {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
+}
+.experiment-report-editor-content .experiment-report-approval-table {
+  width: 100%;
+  margin: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.experiment-report-editor-content .experiment-report-approval-table th,
+.experiment-report-editor-content .experiment-report-approval-table td {
+  padding: 8px 6px;
+  text-align: center;
+  vertical-align: middle;
+  border: 1px solid #d9dfe8;
+}
+.experiment-report-editor-content .experiment-report-approval-table th {
+  font-weight: 500;
+  background: #f5f7fa;
+}
+.experiment-report-editor-content .experiment-report-approval-box {
+  width: 100%;
+  margin: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border: 1px solid #d9dfe8;
+}
+.experiment-report-editor-content .experiment-report-approval-box td {
+  width: 50%;
+  padding: 12px 24px;
+  text-align: left;
+  vertical-align: middle;
+  border: 0;
+}
+.experiment-report-editor-content .experiment-report-frame {
+  position: relative;
+  box-sizing: border-box;
+  padding: 34px 16px 14px;
+  margin: 8px 0;
+  background: #ffffff;
+  border: 1px solid #d9dfe8;
+  border-radius: 4px;
+}
+.experiment-report-editor-content .experiment-report-frame::before {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
+  pointer-events: none;
+  content: attr(data-frame-title);
 }
 .experiment-report-uplot-image {
   display: block;

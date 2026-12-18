@@ -27,19 +27,21 @@
       :html="previewHtml"
       :loading="previewing"
       :error="previewError"
+      show-save
+      @save="savePreviewPdf"
     />
   </section>
 </template>
 
 <script setup lang="ts">
-import { Button, Space, Table } from "ant-design-vue";
+import { Button, message, Space, Table } from "ant-design-vue";
 import dayjs from "dayjs";
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { useRouter, type RouteLocationRaw } from "vue-router";
 import type { FormRecordSummary } from "./form/experimentFormModel";
 import ExperimentPrintPreview from "./report/ExperimentPrintPreview.vue";
 import { renderRecordBody } from "./report/experimentReportEditor.js";
-import { renderReportDocument } from "./report/experimentPrintDocument.js";
+import { renderFlyingSaucerDocument, renderReportDocument } from "./report/experimentPrintDocument.js";
 import ExperimentFormSnapshot from "./report/ExperimentFormSnapshot.vue";
 import ExperimentRecordDrawer from "./records/ExperimentRecordDrawer.vue";
 import { useExperimentReportDataSource } from "./runtime";
@@ -67,6 +69,7 @@ const previewName = ref("");
 const previewing = ref(false);
 const previewHtml = ref("");
 const previewError = ref("");
+const previewPdfPayload = shallowRef<{ title: string; xhtml: string; watermark: unknown } | null>(null);
 
 async function loadRecords() {
   loading.value = true;
@@ -83,18 +86,30 @@ async function loadRecords() {
 async function openPreview(id: string, name: string) {
   if (previewing.value) return;
   previewHtml.value = "";
+  previewPdfPayload.value = null;
   previewName.value = name;
   previewError.value = "";
   previewOpen.value = true;
   previewing.value = true;
   try {
-    const [report, record] = await Promise.all([dataSource.loadReport(), dataSource.getRecord(id)]);
+    const [report, record, approvalData] = await Promise.all([
+      dataSource.loadReport(),
+      dataSource.getRecord(id),
+      dataSource.getRecordApproval ? dataSource.getRecordApproval(id) : Promise.resolve(undefined)
+    ]);
     if (!previewOpen.value) return;
     if (!report) throw new Error("请先完成报告配置并保存");
     const snapshot = formSnapshot.value;
     if (!snapshot) throw new Error("报告表单尚未加载");
-    const body = await renderRecordBody(report, () => snapshot.capture(record.definition, record.values));
-    if (previewOpen.value) previewHtml.value = renderReportDocument(body, report.elements, name);
+    const body = await renderRecordBody(report, () => snapshot.capture(record.definition, record.values), approvalData);
+    if (previewOpen.value) {
+      previewHtml.value = renderReportDocument(body, report.elements, name);
+      previewPdfPayload.value = {
+        title: name,
+        xhtml: renderFlyingSaucerDocument(body, report.elements, name),
+        watermark: report.elements.watermark
+      };
+    }
   } catch (error) {
     if (previewOpen.value) previewError.value = error instanceof Error ? error.message : "生成报告预览失败";
   } finally {
@@ -102,13 +117,24 @@ async function openPreview(id: string, name: string) {
   }
 }
 
+function savePreviewPdf() {
+  if (!previewPdfPayload.value) return;
+  console.log("[flying-saucer-pdf] 报告参数:", previewPdfPayload.value);
+  console.log("[flying-saucer-pdf] XHTML:\n", previewPdfPayload.value.xhtml);
+  message.success("已在控制台打印 flying-saucer-pdf 报告内容");
+}
+
 watch(previewOpen, open => {
-  if (!open) previewHtml.value = "";
+  if (!open) {
+    previewHtml.value = "";
+    previewPdfPayload.value = null;
+  }
 });
 onMounted(loadRecords);
 onBeforeUnmount(() => {
   previewOpen.value = false;
   previewHtml.value = "";
+  previewPdfPayload.value = null;
 });
 </script>
 

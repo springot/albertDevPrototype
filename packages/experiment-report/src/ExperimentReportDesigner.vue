@@ -149,6 +149,68 @@
                 <Checkbox :checked="selectedBlock.bold" @update:checked="patchBlock({ bold: Boolean($event) })">加粗</Checkbox>
               </Flex>
             </template>
+            <template v-else-if="selectedBlock?.kind === 'approvalNodes'">
+              <Form.Item label="组件名称">
+                <Input aria-label="组件名称" :value="selectedBlock.title" @update:value="patchBlock({ title: $event })" />
+              </Form.Item>
+              <Form.Item label="提示信息">
+                <Input aria-label="提示信息" :value="selectedBlock.tip" @update:value="patchBlock({ tip: $event })" />
+              </Form.Item>
+            </template>
+            <template v-else-if="selectedBlock?.kind === 'approval'">
+              <Form.Item label="组件名称">
+                <Input aria-label="组件名称" :value="selectedBlock.title" @update:value="patchBlock({ title: $event })" />
+              </Form.Item>
+              <Row :gutter="8">
+                <Col :span="12">
+                  <Form.Item label="字段">
+                    <Input
+                      aria-label="字段"
+                      :value="selectedBlock.approverLabel"
+                      @update:value="patchBlock({ approverLabel: $event })"
+                    />
+                  </Form.Item>
+                </Col>
+                <Col :span="12">
+                  <Form.Item label="日期">
+                    <Input aria-label="日期" :value="selectedBlock.dateLabel" @update:value="patchBlock({ dateLabel: $event })" />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Form.Item label="高度">
+                <InputNumber
+                  aria-label="高度"
+                  :min="40"
+                  :max="600"
+                  :precision="0"
+                  addon-after="px"
+                  :value="selectedBlock.height"
+                  @update:value="patchBlock({ height: Number($event ?? 100) })"
+                />
+              </Form.Item>
+              <Form.Item label="提示信息">
+                <Input aria-label="提示信息" :value="selectedBlock.tip" @update:value="patchBlock({ tip: $event })" />
+              </Form.Item>
+            </template>
+            <template v-else-if="selectedBlock?.kind === 'frame'">
+              <Form.Item label="组件名称">
+                <Input aria-label="组件名称" :value="selectedBlock.title" @update:value="patchBlock({ title: $event })" />
+              </Form.Item>
+              <Form.Item label="高度">
+                <InputNumber
+                  aria-label="高度"
+                  :min="60"
+                  :max="1200"
+                  :precision="0"
+                  addon-after="px"
+                  :value="selectedBlock.height"
+                  @update:value="patchBlock({ height: Number($event ?? 160) })"
+                />
+              </Form.Item>
+              <Form.Item label="提示信息">
+                <Input aria-label="提示信息" :value="selectedBlock.tip" @update:value="patchBlock({ tip: $event })" />
+              </Form.Item>
+            </template>
             <template v-else-if="activeMargin">
               <Form.Item label="文字">
                 <Input v-model:value="activeMargin.text" :aria-label="`${panelTitle}文字`" />
@@ -197,6 +259,9 @@
 
 <script setup>
 import {
+  AuditOutlined,
+  BorderOutlined,
+  CheckSquareOutlined,
   CopyOutlined,
   FileOutlined,
   FileTextOutlined,
@@ -233,6 +298,7 @@ import {
   createReportNode,
   getReportBody,
   isEmptyParagraph,
+  isReportFrame,
   isReportNode,
   isReportPage,
   restoreReportPages
@@ -252,8 +318,12 @@ const palette = [
   { kind: "paragraph", icon: FileTextOutlined },
   { kind: "page", icon: CopyOutlined },
   { kind: "divider", icon: MinusOutlined },
-  { kind: "form", icon: FormOutlined }
+  { kind: "form", icon: FormOutlined },
+  { kind: "approvalNodes", icon: AuditOutlined },
+  { kind: "approval", icon: CheckSquareOutlined },
+  { kind: "frame", icon: BorderOutlined }
 ];
+const frameAllowedKinds = new Set(["heading", "paragraph"]);
 const elementKinds = Object.keys(REPORT_ELEMENT_NAMES);
 // 用独立的数据类型识别组件栏的拖拽，富文本中原有的文本拖拽仍由编辑器处理。
 const dragType = "application/x-experiment-report-block";
@@ -297,6 +367,7 @@ const formSnapshot = ref();
 const elements = reactive(createReportElements());
 const selectedBlock = shallowRef();
 const activePageId = ref();
+const activeFrameId = ref();
 const activeElement = ref();
 const previewOpen = ref(false);
 const previewHtml = ref("");
@@ -335,6 +406,8 @@ function selectFromCanvas(event) {
   const { target } = event;
   const pageId = target.closest("[data-report-page]")?.getAttribute("data-report-page");
   if (pageId) activePageId.value = pageId;
+  const frameId = target.closest("[data-report-frame]")?.getAttribute("data-report-frame");
+  activeFrameId.value = frameId || undefined;
   const id = target.closest("[data-report-block]")?.getAttribute("data-report-block");
   const entry = findReportBlock(id);
   if (entry) {
@@ -386,6 +459,7 @@ function removeBlock() {
   const current = editor.value;
   const entry = findReportBlock(selectedBlock.value?.id);
   if (!current || !entry) return;
+  if (selectedBlock.value?.id === activeFrameId.value) activeFrameId.value = undefined;
   SlateTransforms.removeNodes(current, { at: entry[1], voids: true });
   selectedBlock.value = undefined;
 }
@@ -416,9 +490,21 @@ function dropBlock(event) {
     void addBlock(kind, { index: insertionIndex(current, current.children, event.clientY) });
     return;
   }
-  // 正文组件先找松手位置所在的页，再计算它在页内的插入位置。
+  // 正文组件先找松手位置所在的页；章节标题和正文段落拖到报告底框内时直接插入底框。
   const pages = current.children.filter(isReportPage);
   const page = pages.find(node => event.clientY <= current.toDOMNode(node).getBoundingClientRect().bottom) ?? pages.at(-1);
+  if (page && frameAllowedKinds.has(kind)) {
+    const frameId = event.target?.closest?.("[data-report-frame]")?.getAttribute("data-report-frame");
+    const frame = frameId ? page.children.find(child => isReportFrame(child) && child.block.id === frameId) : undefined;
+    if (frame) {
+      void addBlock(kind, {
+        pageId: page.block.id,
+        frameId: frame.block.id,
+        index: insertionIndex(current, frame.children, event.clientY)
+      });
+      return;
+    }
+  }
   const position = page && { pageId: page.block.id, index: insertionIndex(current, page.children, event.clientY) };
   void addBlock(kind, position);
 }
@@ -464,20 +550,33 @@ async function addBlock(kind, position) {
       SlateTransforms.insertNodes(current, node, { at: [index] });
       activePageId.value = node.block.id;
     } else {
-      const pages = current.children.filter(isReportPage);
-      const requested = pages.find(page => page.block.id === (position?.pageId ?? activePageId.value));
-      const page = requested ?? pages.at(-1);
-      if (page) {
-        const end = contentEnd(page.children);
-        const index = Math.min((requested && position?.index) ?? end, end);
-        SlateTransforms.insertNodes(current, node, { at: [current.children.indexOf(page), index] });
-        activePageId.value = page.block.id;
+      const targetFrameId = frameAllowedKinds.has(kind)
+        ? (position?.frameId ?? (!position ? activeFrameId.value : undefined))
+        : undefined;
+      const frameEntry = targetFrameId ? findReportBlock(targetFrameId) : undefined;
+      if (frameEntry && isReportFrame(frameEntry[0])) {
+        const [frameNode, framePath] = frameEntry;
+        const frameEnd = contentEnd(frameNode.children);
+        const index = Math.min(position?.index ?? frameEnd, frameEnd);
+        SlateTransforms.insertNodes(current, node, { at: [...framePath, index] });
+        activeFrameId.value = frameNode.block.id;
       } else {
-        // 第一次放入正文组件时自动创建页面，并把组件插到该页内。
-        const newPage = createReportNode("page");
-        newPage.children.unshift(node);
-        SlateTransforms.insertNodes(current, newPage, { at: [end] });
-        activePageId.value = newPage.block.id;
+        const pages = current.children.filter(isReportPage);
+        const requested = pages.find(page => page.block.id === (position?.pageId ?? activePageId.value));
+        const page = requested ?? pages.at(-1);
+        if (page) {
+          const end = contentEnd(page.children);
+          const index = Math.min((requested && position?.index) ?? end, end);
+          SlateTransforms.insertNodes(current, node, { at: [current.children.indexOf(page), index] });
+          activePageId.value = page.block.id;
+        } else {
+          // 第一次放入正文组件时自动创建页面，并把组件插到该页内。
+          const newPage = createReportNode("page");
+          newPage.children.unshift(node);
+          SlateTransforms.insertNodes(current, newPage, { at: [end] });
+          activePageId.value = newPage.block.id;
+        }
+        activeFrameId.value = kind === "frame" ? node.block.id : undefined;
       }
     }
     activeElement.value = undefined;
@@ -529,6 +628,7 @@ function clearReport() {
   activeElement.value = undefined;
   selectedBlock.value = undefined;
   activePageId.value = undefined;
+  activeFrameId.value = undefined;
   const current = editor.value;
   if (current) {
     SlateTransforms.removeNodes(current, { at: [], match: (_node, path) => path.length === 1, voids: true });

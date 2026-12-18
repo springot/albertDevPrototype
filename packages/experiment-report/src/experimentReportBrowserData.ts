@@ -117,6 +117,28 @@ export function createBrowserExperimentReportDataSource(databaseName = "formcrea
     async saveReport(report) {
       const snapshot = cloneJson(report);
       await run(settings, "readwrite", transaction => readResult(transaction.objectStore(settings).put(snapshot, reportKey)));
+    },
+    async getRecordApproval() {
+      return {
+        approvalNodes: [
+          {
+            label: "编写",
+            entries: [
+              { name: "王肖", date: "2026-11-12 12:00:02" },
+              { name: "赵六", date: "2026-11-12 14:15:30" }
+            ]
+          },
+          { label: "校核", entries: [{ name: "张三", date: "2026-11-12 12:00:02" }] },
+          { label: "审定", entries: [{ name: "李四", date: "2026-11-12 12:00:02" }] },
+          { label: "会签", entries: [] },
+          { label: "复核", entries: [{ name: "周七", date: "2026-11-13 09:30:00" }] },
+          { label: "批准", entries: [{ name: "王五", date: "2026-12-01 13:42:56" }] }
+        ],
+        approvals: [
+          { approver: "李四", date: "2026-12-01 12:22:01" },
+          { approver: "王五", date: "2026-12-01 13:42:56" }
+        ]
+      };
     }
   };
 }

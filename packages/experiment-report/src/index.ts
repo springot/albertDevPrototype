@@ -5,12 +5,16 @@ import ExperimentReportDesigner from "./ExperimentReportDesigner.vue";
 import "./panel.css";
 
 export { ExperimentFormDesigner, ExperimentFormRecords, ExperimentReportDesigner };
+export { renderFlyingSaucerDocument, renderReportDocument } from "./report/experimentPrintDocument.js";
+export { renderRecordBody } from "./report/experimentReportEditor.js";
 export {
   createBrowserExperimentReportDataSource,
   createExperimentReport,
   createHttpExperimentReportDataSource
 } from "./runtime.js";
 export type {
+  ApprovalNodeEntry,
+  ApprovalNodeItem,
   ExperimentReportDataSource,
   ExperimentReportDraft,
   ExperimentCurveQuery,
@@ -21,6 +25,8 @@ export type {
   FormDefinition,
   FormRecordInput,
   FormRecordSummary,
+  RecordApprovalData,
+  ReportApprovalItem,
   SavedFormRecord
 } from "./runtime.js";
 

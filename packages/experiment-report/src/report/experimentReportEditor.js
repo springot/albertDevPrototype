@@ -1,7 +1,7 @@
 import { Boot, createEditor, SlateElement, SlateNode, SlateText, SlateTransforms } from "@wangeditor/editor";
 import { h } from "snabbdom";
 import { renderReportBlock } from "./experimentPrintDocument.js";
-import { REPORT_BLOCK_NAMES } from "./experimentReportModel.js";
+import { REPORT_BLOCK_NAMES, reportNumber } from "./experimentReportModel.js";
 
 const nodeType = "experiment-report-block";
 
@@ -15,6 +15,14 @@ function isReportBlock(node, kind) {
 
 export function isReportPage(node) {
   return isReportBlock(node, "page");
+}
+
+export function isReportFrame(node) {
+  return isReportBlock(node, "frame");
+}
+
+export function isReportContainer(node) {
+  return isReportPage(node) || isReportFrame(node);
 }
 
 function emptyParagraph() {
@@ -47,15 +55,21 @@ export function createReportNode(kind, form) {
     paragraph: { id, kind: "paragraph", title: "", text: "在右侧填写正文内容", ...style, size: 16, bold: false },
     page: { id, kind: "page" },
     divider: { id, kind: "divider" },
-    form: { id, kind: "form", title: form?.title ?? "自定义表单", html: form?.html ?? "" }
+    form: { id, kind: "form", title: form?.title ?? "自定义表单", html: form?.html ?? "" },
+    approvalNodes: { id, kind: "approvalNodes", title: "审批节点", tip: "" },
+    approval: { id, kind: "approval", title: "报告批准", approverLabel: "批准人", dateLabel: "批准日期", height: 100, tip: "" },
+    frame: { id, kind: "frame", title: "报告底框", height: 160, tip: "" }
   };
-  // 页面是可编辑容器，其他报告组件以独立节点呈现，只需要一个空文本子节点。
-  return { type: nodeType, block: blocks[kind], children: kind === "page" ? [emptyParagraph()] : [{ text: "" }] };
+  // 页面和报告底框是可编辑容器，其他报告组件以独立节点呈现，只需要一个空文本子节点。
+  const isContainer = kind === "page" || kind === "frame";
+  return { type: nodeType, block: blocks[kind], children: isContainer ? [emptyParagraph()] : [{ text: "" }] };
 }
 
-function restoreSavedPage(node) {
-  // 旧草稿的空白页只有文本子节点，恢复时补成可编辑段落。
-  const children = node.children.filter(SlateElement.isElement);
+function restoreSavedContainer(node) {
+  // 旧草稿的空白容器只有文本子节点，恢复时递归补成可编辑段落。
+  const children = node.children
+    .filter(SlateElement.isElement)
+    .map(child => (isReportContainer(child) ? restoreSavedContainer(child) : child));
   return { ...node, children: children.length ? children : [emptyParagraph()] };
 }
 
@@ -69,7 +83,7 @@ export function restoreReportPages(content) {
       continue;
     }
     if (isReportPage(node)) {
-      result.push(restoreSavedPage(node));
+      result.push(restoreSavedContainer(node));
       body = undefined;
       continue;
     }
@@ -81,7 +95,7 @@ export function restoreReportPages(content) {
       body.children = [];
       result.push(body);
     }
-    body.children.push(node);
+    body.children.push(isReportFrame(node) ? restoreSavedContainer(node) : node);
   }
   return result;
 }
@@ -93,21 +107,33 @@ export function getReportBody(editor) {
     : "";
 }
 
-export async function renderRecordBody(report, captureForm) {
+export async function renderRecordBody(report, captureForm, approvalData) {
   const content = restoreReportPages(structuredClone(report.content));
-  const forms = Array.from(SlateNode.elements({ children: content }), ([node]) => node).filter(node =>
-    isReportBlock(node, "form")
-  );
+  const elements = Array.from(SlateNode.elements({ children: content }), ([node]) => node);
+  const forms = elements.filter(node => isReportBlock(node, "form"));
   if (!forms.length) throw new Error("请先在报告配置中加入自定义表单组件并保存");
 
-  // 沿用模板的页面和排版，只在本次预览中用所选记录生成的快照替换表单块。
+  // 沿用模板的页面和排版，只在本次预览中用所选记录生成的快照和后端审批数据替换动态块。
   const { html } = await captureForm();
   for (const node of forms) node.block = { ...node.block, html };
+  if (approvalData) {
+    const approvalNodes = Array.isArray(approvalData.approvalNodes) ? approvalData.approvalNodes : [];
+    const approvals = Array.isArray(approvalData.approvals) ? approvalData.approvals : [];
+    let approvalIndex = 0;
+    for (const node of elements) {
+      if (isReportBlock(node, "approvalNodes")) {
+        node.block = { ...node.block, nodes: approvalNodes };
+      } else if (isReportBlock(node, "approval")) {
+        const current = approvals[approvalIndex++];
+        node.block = { ...node.block, approver: current?.approver ?? "", date: current?.date ?? "" };
+      }
+    }
+  }
   return getReportBody(createEditor({ content }));
 }
 
-function normalizeReportPage(editor, node, path) {
-  // 空页或以只读组件结尾的页需要可输入的段落。
+function normalizeReportContainer(editor, node, path) {
+  // 空容器或以报告组件结尾的容器末尾保留一个可输入的段落。
   const last = node.children.at(-1);
   const needsParagraph = !last || isReportNode(last) || SlateText.isText(last);
   if (needsParagraph) {
@@ -138,13 +164,14 @@ function normalizeReportRoot(editor) {
 
 function withExperimentReport(editor) {
   const { isVoid, normalizeNode } = editor;
-  editor.isVoid = element => (isReportNode(element) && !isReportPage(element)) || isVoid(element);
+  editor.isVoid = element => (isReportNode(element) && !isReportContainer(element)) || isVoid(element);
   // 分页整理只应用到启用了 experimentReportPages 的报告编辑器。
   if (editor.getConfig().EXTEND_CONF?.experimentReportPages) {
     editor.normalizeNode = entry => {
       const [node, path] = entry;
       const handled =
-        (isReportPage(node) && normalizeReportPage(editor, node, path)) || (path.length === 0 && normalizeReportRoot(editor));
+        (isReportContainer(node) && normalizeReportContainer(editor, node, path)) ||
+        (path.length === 0 && normalizeReportRoot(editor));
       if (!handled) normalizeNode(entry);
     };
   }
@@ -159,13 +186,29 @@ if (!import.meta.hot?.data.experimentReportBlockRegistered) {
       {
         type: nodeType,
         renderElem({ block }, children) {
-          const attrs = { "data-report-block": block.id, "aria-label": REPORT_BLOCK_NAMES[block.kind] };
-          return block.kind === "page"
-            ? h("section.experiment-report-page", { attrs: { "data-report-page": block.id, ...attrs } }, children ?? [])
-            : h("div.experiment-report-block", {
-                attrs,
-                props: { contentEditable: false, innerHTML: renderReportBlock(block, true) }
-              });
+          const attrs = { "data-report-block": block.id, "aria-label": block.title || REPORT_BLOCK_NAMES[block.kind] };
+          if (block.kind === "page") {
+            return h("section.experiment-report-page", { attrs: { "data-report-page": block.id, ...attrs } }, children ?? []);
+          }
+          if (block.kind === "frame") {
+            const height = reportNumber(block.height, 60, 1200, 160);
+            return h(
+              "section.experiment-report-frame",
+              {
+                attrs: {
+                  "data-report-frame": block.id,
+                  "data-frame-title": block.title || REPORT_BLOCK_NAMES.frame,
+                  style: `min-height:${height}px`,
+                  ...attrs
+                }
+              },
+              children ?? []
+            );
+          }
+          return h("div.experiment-report-block", {
+            attrs,
+            props: { contentEditable: false, innerHTML: renderReportBlock(block, true) }
+          });
         }
       }
     ],

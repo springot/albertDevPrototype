@@ -4,7 +4,14 @@ import { createBrowserExperimentReportDataSource } from "./experimentReportBrows
 
 export { createHttpExperimentReportDataSource } from "./experimentReportApi.js";
 export { createBrowserExperimentReportDataSource } from "./experimentReportBrowserData.js";
-export type { ExperimentReportDataSource, ExperimentReportDraft } from "./experimentReportApi.js";
+export type {
+  ApprovalNodeEntry,
+  ApprovalNodeItem,
+  ExperimentReportDataSource,
+  ExperimentReportDraft,
+  RecordApprovalData,
+  ReportApprovalItem
+} from "./experimentReportApi.js";
 export type {
   ExperimentCurveQuery,
   ExperimentCurveValue,
